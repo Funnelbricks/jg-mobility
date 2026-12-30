@@ -8,13 +8,18 @@ function berichtTekst(opening, regels) {
   return [opening, '', ...regels.map(([k, v]) => `${k}: ${v}`)].join('\n');
 }
 
+/** Past een auto bij alle gekozen filters? Een leeg filter telt niet mee, `tot` is een maximum. */
+function autoPast(auto, filters) {
+  return filters.every(({ sleutel, waarde, tot }) => !waarde || (tot ? Number(auto[sleutel]) <= Number(waarde) : auto[sleutel] === waarde));
+}
+
 /** Zelfde regels als de planner op de live site: van morgen tot 60 dagen vooruit, niet op zondag. */
 function dagVrij(dag, vandaag) {
   const plus = (n) => new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + n);
   return dag >= plus(1) && dag <= plus(60) && dag.getDay() !== 0;
 }
 
-if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst, dagVrij };
+if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst, dagVrij, autoPast };
 
 if (typeof document !== 'undefined') {
   const $ = (s, r = document) => r.querySelector(s);
@@ -56,7 +61,7 @@ if (typeof document !== 'undefined') {
     if (open) {
       $$('dialog[open]').forEach((d) => d.close());
       const venster = $('#' + open.dataset.open);
-      // De menuknop kleurt eerst vanaf het klikpunt blauw, dan schuift het menu erin.
+      // De menuknop kleurt eerst vanaf het klikpunt donker, dan schuift het menu erin.
       if (open.matches('.menuknop') && !rustig) {
         const r = open.getBoundingClientRect();
         open.style.setProperty('--x', `${e.detail ? e.clientX - r.left : r.width / 2}px`);
@@ -268,6 +273,21 @@ if (typeof document !== 'undefined') {
   if (route) route.checked = true;
   const auto = $$('input[name=auto]').find((r) => r.id === 'auto-' + query.get('auto'));
   if (auto) auto.checked = true;
+  $$('[data-autofilter]').forEach((blok) => {
+    const velden = $$('[data-filter]', blok), autos = $$('[data-merk]', blok), wis = $('[data-wis]', blok), telling = $('.gevonden', blok);
+    const filter = () => {
+      const filters = velden.map((v) => ({ sleutel: v.dataset.filter, waarde: v.value, tot: 'tot' in v.dataset }));
+      autos.forEach((a) => { a.hidden = !autoPast(a.dataset, filters); });
+      const n = autos.filter((a) => !a.hidden).length;
+      telling.textContent = n ? `${n} ${n === 1 ? 'auto' : "auto's"} gevonden` : "Geen auto's met deze filters";
+      wis.hidden = !velden.some((v) => v.value);
+      // Een weggefilterde auto mag niet ongemerkt gekozen blijven.
+      if (autos.some((a) => a.hidden && $('input', a).checked)) $('label:not([data-merk]) input[name=auto]', blok).checked = true;
+    };
+    velden.forEach((v) => v.addEventListener('change', filter));
+    wis.addEventListener('click', () => { velden.forEach((v) => { v.value = ''; }); filter(); velden[0].focus(); });
+    if (velden.length) { $('.filters', blok).hidden = telling.hidden = false; filter(); }
+  });
   const model = $('#model');
   if (model && query.get('model')) model.value = query.get('model').slice(0, 60);
 

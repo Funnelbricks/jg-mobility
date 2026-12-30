@@ -97,7 +97,23 @@ def chips(naam, label, opties, gekozen="", eis=False):
 
 
 def welke():
-    return chips("auto", "Interesse in", [(f"auto-{a['id']}", f"{a['merk']} {a['naam']}") for a in TE_KOOP] + ["Weet ik nog niet"], "Weet ik nog niet")
+    """Autokeuze met filters. Een filter staat er alleen als er in de voorraad iets te kiezen valt."""
+    def keuze(sleutel, naam, opties, tot=""):
+        return f'<label>{naam}<select data-filter="{sleutel}"{tot}><option value="">Alles</option>{opties}</select></label>' if opties else ""
+
+    def waarden(sleutel):
+        lijst = sorted({a[sleutel] for a in TE_KOOP})
+        return "".join(f"<option>{w}</option>" for w in lijst) if len(lijst) > 1 else ""
+
+    def grenzen(sleutel, treden, voor="", na=""):
+        return "".join(f'<option value="{t}">{voor}{getal(t)}{na}</option>' for t in treden if 0 < sum(a[sleutel] <= t for a in TE_KOOP) < len(TE_KOOP))
+
+    filters = (keuze("merk", "Merk", waarden("merk")) + keuze("prijs", "Prijs tot", grenzen("prijs", (5000, 7500, 10000, 15000, 20000, 30000, 50000), "€ "), " data-tot")
+               + keuze("km", "Kilometers tot", grenzen("km", (50000, 100000, 150000, 200000), na=" km"), " data-tot")
+               + keuze("brandstof", "Brandstof", waarden("brandstof")) + keuze("bak", "Schakeling", waarden("bak")))
+    autos = "".join(f'''<label class="keuze" data-merk="{a["merk"]}" data-prijs="{a["prijs"]}" data-km="{a["km"]}" data-brandstof="{a["brandstof"]}" data-bak="{a["bak"]}"><input type="radio" name="auto" id="auto-{a["id"]}" value="{a["merk"]} {a["naam"]}" data-label="Interesse in"><span><img src="img/auto/{a["id"]}-00-s.webp" alt="" width="240" height="180" loading="lazy"><span><b>{a["merk"]} {a["naam"]}</b>€ {getal(a["prijs"])}, {a["jaar"]}, {getal(a["km"])} km</span></span></label>''' for a in TE_KOOP)
+    return f'''<div data-autofilter><div class="filters" hidden>{filters}</div><p class="gevonden" role="status" hidden></p><button class="tekst" type="button" data-wis hidden>Wis filters</button>
+<div class="keuzes autokies">{autos}<label class="keuze"><input type="radio" name="auto" value="Weet ik nog niet" data-label="Interesse in" checked><span><span><b>Weet ik nog niet</b>Jimi denkt met je mee.</span></span></label></div></div>'''
 
 
 def kentekenveld():
@@ -259,9 +275,9 @@ INRUILEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Ruil
 <section class="wrap blok"><h2>Waar je op kunt inruilen</h2><div class="koop2">{''.join(koopkaart(a) for a in TE_KOOP)}</div></section>"""
 
 CALC = "https://calculator.inleaseautos.nl/?dealer_id=13504&amp;ref=" + quote(LIVE + "/financial-lease", safe="")
-LEASEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Zakelijk leasen</h1><p class="lede">Je betaalt in termijnen en de auto staat vanaf dag één op naam van je onderneming. Met de calculator reken je meteen je maandbedrag uit.</p>
-{vink('Meestal binnen 24 uur uitslag', 'Geen jaarcijfers nodig', 'Geen kilometerbeperking', 'Je wordt eigenaar van de auto')}</div>
-<div>{extern("Leasecalculator", CALC, "Leasecalculator van In Lease Auto's", "De calculator is van onze leasepartner In Lease Auto's. Die kan cookies plaatsen.", "Toon de calculator", "calc")}<p class="klein">Berekening van onze leasepartner In Lease Auto's. Aan de uitkomst kun je geen rechten ontlenen.</p></div></section>
+LEASEN = f"""<section class="wrap kopblok leasekop"><div><h1>Zakelijk leasen</h1><p class="lede">Je betaalt in termijnen en de auto staat vanaf dag één op naam van je onderneming. Met de calculator reken je meteen je maandbedrag uit.</p></div>
+{vink('Meestal binnen 24 uur uitslag', 'Geen jaarcijfers nodig', 'Geen kilometerbeperking', 'Je wordt eigenaar van de auto')}
+<div class="calcvak">{extern("Leasecalculator", CALC, "Leasecalculator van In Lease Auto's", "De calculator is van onze leasepartner In Lease Auto's. Die kan cookies plaatsen.", "Toon de calculator", "calc")}<p class="klein">Berekening van onze leasepartner In Lease Auto's. Aan de uitkomst kun je geen rechten ontlenen.</p></div></section>
 <section class="lease"><div class="wrap enkel"><h2>Wat financial lease is</h2><p class="lede">Een financiering, geen huur. Onderhoud, verzekering en wegenbelasting regel je zelf, dus je kiest ook zelf je garage.</p>
 <dl class="uitleg"><div><dt>Op naam van je bedrijf</dt><dd>De auto staat op je balans. Na de laatste termijn is hij helemaal van jou.</dd></div><div><dt>Btw terugvragen</dt><dd>Bij een btw-auto kun je de btw verrekenen en financier je het bedrag exclusief btw. Bij een marge-auto kan dat niet.</dd></div>
 <div><dt>Looptijd</dt><dd>Gebruikelijk is 12 tot 72 maanden. Wat voor jou kan, hangt af van de auto en je aanvraag.</dd></div><div><dt>Aanbetaling en slottermijn</dt><dd>Daarmee bepaal je zelf je maandbedrag. De slottermijn betaal je aan het eind in één keer.</dd></div></dl></div></section>
@@ -362,8 +378,9 @@ PLANNER = f"""<form class="aanvraag stapsgewijs" data-aanvraag="Hoi Jimi, ik wil
 <fieldset class="tijden"><legend>Hoe laat?</legend>{chips("tijd", "Tijd", [f"{u}:00" for u in range(10, 21)], eis=True)}</fieldset></div>''', VERDER + TERUG)}
 {stap(3, "Gegevens", BEREIK, f'<button class="knop" type="submit" data-via="wa">{icon("whatsapp-logo")}Verstuur via WhatsApp</button><button class="knop lijn" type="submit" data-via="mail">{icon("envelope-simple")}Per e-mail</button>' + TERUG)}
 <p class="fout" role="alert" hidden></p><p class="klein" data-na role="status">Je afspraak staat vast zodra Jimi hem heeft bevestigd.</p></form>"""
-VOLG = f"""<aside class="volg" aria-labelledby="volg"><h2 id="volg">Volg ons</h2><div class="reel" data-reel><video src="video/g63.mp4" poster="img/g63.webp" width="720" height="1280" preload="none" playsinline controls aria-label="Video: de Mercedes-AMG G63 bij JG Mobility"></video><button type="button" aria-label="Speel de video over de AMG G63 af" hidden>{icon("play-fill")}</button></div>
-<a class="knop" href="https://www.instagram.com/jgmobility/" target="_blank" rel="noopener">{icon("instagram-logo")}Volg @jgmobility</a>{SOCIAAL}</aside>"""
+VOLG = f"""<aside class="vakjes"><section><h2>JG Mobility</h2><p>KvK: 42042275<br>Btw: NL005450398B70</p></section>
+<section class="volg"><h2>Volg ons</h2>{SOCIAAL}<div class="reel" data-reel><video src="video/g63.mp4" poster="img/g63.webp" width="720" height="1280" preload="none" playsinline controls aria-label="Video: de Mercedes-AMG G63 bij JG Mobility"></video><button type="button" aria-label="Speel de video over de AMG G63 af" hidden>{icon("play-fill")}</button></div>
+<a class="knop wit" href="https://www.instagram.com/jgmobility/" target="_blank" rel="noopener">{icon("instagram-logo")}Volg @jgmobility</a></section></aside>"""
 CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p class="lede">Bekijken, proefrijden en taxeren gaat op afspraak. Dan staat alles klaar en heeft Jimi de tijd voor je.</p>
 <address>Arnhemseweg 10a<br>2994 LA Barendrecht</address><p class="klein">Vlak bij knooppunt Vaanplein, waar de A15 en de A29 samenkomen.</p>
 <div class="knoppen"><a class="knop" href="#afspraak">{icon('calendar-check')}Plan je afspraak</a><a class="knop lijn" href="https://www.google.com/maps/dir/?api=1&amp;destination={ADRES}" target="_blank" rel="noopener">{icon('navigation-arrow')}Start route</a></div>
@@ -374,7 +391,7 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 {VOLG}</section>
 <section class="lease"><div class="wrap enkel"><h2>Handig om mee te nemen</h2><dl class="uitleg"><div><dt>Voor een proefrit</dt><dd>Je geldige rijbewijs.</dd></div><div><dt>Voor een taxatie of inruil</dt><dd>De auto zelf, het kentekenbewijs, de onderhoudsboekjes en alle sleutels.</dd></div></dl></div></section>
 <section class="wrap tweeluik" id="vraag"><div><h2>Alleen een vraag?</h2><p class="lede">Je krijgt binnen 24 uur antwoord. Misschien staat het al bij de <a href="veelgestelde-vragen.html">veelgestelde vragen</a>.</p></div>
-{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam</label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer <small>mag leeg</small></label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon"></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
+{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam</label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer</label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
 
 # Gegevens per auto: RDW-register (december 2026). Sprint en topsnelheid: fabrieksopgave via AutoWeek (Fiat) en Autowereld (Seat).
 # De omschrijving van de Fiat op de live site hoort bij een andere (elektrische) uitvoering en is hier niet gebruikt.
@@ -446,7 +463,7 @@ def pagina(slug, titel, oms, body):
 <style>{CSS}</style></head><body class="{'op-hero' if hero else 'op-auto' if slug in SLUG.values() else ''}"><a class="skip" href="#inhoud">Naar de inhoud</a><div id="wacht"></div>
 <header class="bar"><a class="logo" href="index.html" aria-label="JG Mobility, naar home"><img class="l-wit" src="img/logo-wit.png" alt="" width="400" height="364"><img class="l-navy" src="img/logo-navy.png" alt="" width="400" height="364"></a>
 <a class="knop kopknop wisser" href="aanbod.html"{' aria-current="page"' if slug == 'aanbod' else ''}>Aanbod</a><button class="knop kopknop wisser menuknop" type="button" data-open="menu" aria-haspopup="dialog">Menu{icon('list')}</button></header>
-<dialog class="menu" id="menu" aria-label="Menu"><button class="knop wit kopknop" type="button" data-dicht>Sluit{icon('x')}</button><nav aria-label="Hoofdmenu">{nav}</nav><div class="menu-onder">{SOCIAAL}<button type="button" class="tekst" data-open="cookiekeuze">Cookie-instellingen</button></div></dialog>
+<dialog class="menu" id="menu" aria-label="Menu"><button class="knop kopknop" type="button" data-dicht aria-label="Menu sluiten">Menu{icon('x')}</button><nav aria-label="Hoofdmenu">{nav}</nav><div class="menu-onder">{SOCIAAL}<button type="button" class="tekst" data-open="cookiekeuze">Cookie-instellingen</button></div></dialog>
 <main id="inhoud">{body}</main>
 <footer class="voet">{slot}<div class="wrap voet-g"><div class="voet-merk"><img src="img/logo-wit.png" alt="JG Mobility" width="400" height="364" loading="lazy"><p>Bedrijfswagens en geselecteerde occasions. Eén aanspreekpunt, van eerste vraag tot sleutel.</p>{SOCIAAL}</div>
 {"".join(f'<nav aria-labelledby="v-{n}"><h2 id="v-{n}">{kop}</h2>{menu(lijst)}</nav>' for n, (kop, lijst) in enumerate(VOET))}
