@@ -148,8 +148,6 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 .jimi img{width:100%;aspect-ratio:9/10;object-fit:cover;object-position:60% 40%}
 .jimi p{margin-top:20px;font-size:clamp(17px,1.3vw,20px);max-width:56ch}.jimi .knop{margin-top:32px}
 .vink{display:grid;gap:14px;margin-top:28px;font-weight:500}.vink li{display:flex;gap:12px;align-items:flex-start}.vink .i{margin-top:3px}
-.reviews{display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:clamp(28px,4vw,72px)}
-.reviews figure{display:flex;flex-direction:column;gap:18px}.reviews blockquote{font-size:clamp(18px,1.45vw,22px);line-height:1.45}.reviews figcaption{color:var(--grijs)}
 .lease{background:var(--muur);padding-block:clamp(56px,7vw,110px)}.lease .wrap{display:grid;grid-template-columns:7fr 4fr;gap:40px clamp(32px,6vw,112px);align-items:end}.lease .knop{margin-top:30px}.lease .vink{margin:0}
 
 /* Formulieren */
@@ -206,11 +204,20 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 .lease .wrap.enkel{display:block}.uitleg{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,3vw,48px) clamp(32px,6vw,112px);margin-top:clamp(28px,3vw,48px)}.uitleg dt{font-size:clamp(20px,1.6vw,25px);font-weight:700;font-stretch:112%;letter-spacing:-.02em}.uitleg dd{margin:8px 0 0;color:var(--grijs);max-width:56ch}
 .stappen.n3{grid-template-columns:repeat(3,1fr)}.navy .stappen li{border-color:#fff}.navy .stappen p{color:#c3cbdb}
 .faq{padding-bottom:clamp(72px,9vw,144px)}.faq .vragen{padding-top:clamp(36px,4vw,64px)}.faq h2{font-size:clamp(26px,2.5vw,38px)}.lede a,.lees a{text-decoration:underline;text-underline-offset:4px}
-.reviews.groot{grid-template-columns:1fr;gap:clamp(44px,5vw,80px)}.reviews.groot blockquote{font-size:clamp(22px,2.5vw,38px);line-height:1.3;font-weight:500;letter-spacing:-.015em;max-width:46ch}
 .lees{padding-bottom:clamp(72px,9vw,144px)}.lees>*{max-width:68ch}.lees h1{margin-bottom:18px}.lees h2{font-size:clamp(22px,1.9vw,29px);margin:44px 0 12px}.lees p+p{margin-top:12px}.lees ul{list-style:disc;padding-left:20px;margin-block:12px}.lees li{margin-bottom:8px}
 .vragen{display:grid;grid-template-columns:5fr 7fr;gap:32px clamp(36px,6vw,112px)}.vragen h2+*{margin-top:0}
 .vragen details{border-bottom:1px solid var(--lijn)}.vragen summary{cursor:pointer;padding:20px 36px 20px 0;font-size:clamp(18px,1.5vw,22px);font-weight:600;list-style:none;position:relative}.vragen summary::-webkit-details-marker{display:none}
 .vragen summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:28px;font-weight:400}.vragen [open] summary::after{content:"\2212"}.vragen details p{padding:0 36px 24px 0;color:var(--grijs);max-width:62ch}
+
+/* Google-reviews: opmaak van Google zelf, dus bewust eigen kleuren, lettertype en ronde avatars (clip-path) */
+.gblok{text-align:center}.gscore{display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px}.blok h2+.gscore,.gblok h1+.gscore{margin-top:20px}.gscore b{font-size:30px;line-height:1}.gscore span:not(.sterren){color:var(--grijs)}.g{width:26px;height:26px;flex:none}
+.sterren{display:inline-flex;gap:1px;color:#fbbc04;font-size:17px}.gscore .sterren{font-size:21px}
+.greviews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:clamp(30px,3vw,48px) 0 34px;text-align:left;font-family:Roboto,Arial,sans-serif;color:#1f1f1f}
+.greviews li{background:#fff;border:1px solid #dadce0;box-shadow:0 1px 3px rgb(60 64 67/.16);padding:24px}
+.gkop{display:flex;align-items:center;gap:12px}.gkop i{width:42px;height:42px;flex:none;display:grid;place-items:center;clip-path:circle();color:#fff;font-style:normal;font-size:20px}.gkop p{flex:1;min-width:0;line-height:1.35}.gkop b{display:block;font-size:16px;font-weight:500}.gkop span,.gster>span:last-child{font-size:14px;color:#5e5e5e}.gkop .g{width:20px;height:20px;align-self:flex-start}
+.gster{display:flex;align-items:center;gap:9px;margin:14px 0 10px}.greviews blockquote{font-size:16px;line-height:1.5;color:#474747}
+@media (max-width:1240px){.greviews{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;max-width:860px;margin-inline:auto}}
+@media (max-width:760px){.greviews{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding:2px var(--pad) 6px}.greviews::-webkit-scrollbar{display:none}.greviews li{flex:0 0 88%;scroll-snap-align:center;padding:20px}}
 
 /* Autopagina */
 .op-auto{background:#fff}
@@ -235,7 +242,6 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 .bedrag{font-size:clamp(20px,1.7vw,25px)}.bedrag b{font-size:clamp(48px,6vw,92px);font-stretch:112%;letter-spacing:-.04em;line-height:1}.financ p+p{margin:18px 0 28px;max-width:58ch;color:var(--grijs)}
 .mozaiek{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(10px,1.2vw,20px);position:relative}.mozaiek>button:not(.knop){overflow:hidden;aspect-ratio:4/3;cursor:zoom-in}.mozaiek>button:first-child{grid-row:span 2;aspect-ratio:auto}.mozaiek img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--uit)}.mozaiek button:hover img{transform:scale(1.04)}.mozaiek .knop{position:absolute;left:20px;bottom:20px}
 .belbalk{margin-top:clamp(28px,3vw,48px);background:var(--navy);color:#fff;padding:26px clamp(22px,2.6vw,44px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}.belbalk h2{font-size:clamp(26px,2.5vw,40px)}.belbalk>div{display:flex;flex-wrap:wrap;gap:10px}.belbalk a:not(.knop){display:flex;align-items:center;gap:10px;min-height:54px;padding:0 18px;box-shadow:inset 0 0 0 1px #3a4d74;font-weight:500;transition:background .2s}.belbalk a:not(.knop):hover{background:var(--navy2)}
-.reviewkaarten{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,26px)}.reviewkaarten figure{display:flex;flex-direction:column;background:var(--muur);padding:clamp(22px,2vw,34px)}.sterren{display:flex;gap:3px;color:#a87b00;font-size:18px}.reviewkaarten blockquote{margin:18px 0 26px;line-height:1.55}.reviewkaarten figcaption{margin-top:auto;display:flex;gap:14px;align-items:center;font-size:15px;line-height:1.35}.reviewkaarten figcaption i{width:44px;height:44px;display:grid;place-items:center;background:var(--navy);color:#fff;font-style:normal;font-weight:700;font-size:18px}.reviewkaarten figcaption b{display:block;font-size:17px}
 .kooplijn{position:fixed;inset:auto 0 0;z-index:16;display:flex;align-items:center;gap:18px;padding:10px var(--pad);background:var(--navy);color:#fff;box-shadow:0 -1px 0 #1d3159;transform:translateY(101%);visibility:hidden;transition:transform .45s var(--uit),visibility .45s}.kooplijn.zichtbaar{transform:none;visibility:visible}.kooplijn img{width:84px;height:56px;object-fit:cover}.kooplijn p{margin-right:auto;line-height:1.3}.kooplijn b{display:block}.kooplijn span{color:#c3cbdb}.kooplijn .knop{min-height:50px}
 .fotodialoog{width:100vw;height:100dvh;background:var(--navy)}.fotodialoog .galerij{height:100%;display:grid;grid-template-rows:minmax(0,1fr) 106px}.fotodialoog .spoor{background:none;height:100%}.fotodialoog .spoor li{display:grid}.fotodialoog .spoor img{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;min-height:0}.fotodialoog .mini{padding:12px var(--pad);height:106px}.fotodialoog .bediening{color:var(--navy);bottom:118px;right:var(--pad)}
 .dicht{position:absolute;top:15px;right:var(--pad);z-index:2;width:52px;height:52px;display:grid;place-items:center;background:#fff;color:var(--navy);font-size:22px}
@@ -261,8 +267,8 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 @media (max-width:1280px){.dash{grid-template-columns:minmax(0,1fr) auto;gap:18px 24px}.draai{height:calc(100svh - 76px - 224px)}.dash>.knop{justify-self:end}.tegels{justify-self:start}}
 @media (max-width:1100px){
 .stappen{grid-template-columns:1fr 1fr}.voet-g{grid-template-columns:1fr 1fr 1fr}.voet-merk{grid-column:span 2}.planner{grid-template-columns:minmax(0,1fr)}.volg{width:min(100%,400px)}.direct a{padding:22px 16px}
-.specs{grid-template-columns:1fr 1fr}.reviewkaarten{grid-template-columns:1fr}
-.keuzes{grid-template-columns:1fr}.reviews{grid-template-columns:1fr}
+.specs{grid-template-columns:1fr 1fr}
+.keuzes{grid-template-columns:1fr}
 }
 @media (max-width:760px){
 body{padding-bottom:58px}

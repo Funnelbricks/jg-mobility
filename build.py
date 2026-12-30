@@ -176,12 +176,24 @@ def aanvraag(route="verkopen"):
     return formulier("Hoi Jimi, ik wil graag mijn auto aanbieden.", velden, "Controleer je aanvraag", "Je stuurt je aanvraag via WhatsApp of e-mail. Daar kun je meteen foto's toevoegen.")
 
 
+# Letterlijk overgenomen van Google (30-12-2026). Maand in plaats van "3 weken geleden", want dat veroudert.
 REVIEWS = [
-    ("Yoshua Sietaram", "Hier mijn eerste auto gekocht, heel fijn en netjes geholpen. Geduldig tot ik de juiste keuze had gemaakt en mij daarbij begeleid. Top ervaring gehad!"),
-    ("Nigel No Name", "Super vriendelijk geholpen met het kopen van mijn Opel Rocks e. Netjes ook een nieuw slot ingezet en naar afspraak voor de deur geleverd. Ik raad dit bedrijf met een jonge ondernemer zeer aan"),
-    ("Sem de Snoo", "Zeer tevreden over JG Mobility. Vriendelijk, eerlijk en een goede service. Aanrader!"),
+    ("tonny van santen", "2 reviews", "december 2026", "#ab47bc", "Zeer tevreden over JG Mobility. Vriendelijk, eerlijk en een goede service.een Aanrader Mvg"),
+    ("Nathalie Kerdel", "7 reviews · 2 foto's", "oktober 2026", "#33691e", "Fiat 500 cabrio gekocht, prachtige auto goede service."),
+    ("Nigel No Name", "Local Guide · 26 reviews", "september 2026", "#5d4037", "Super vriendelijk geholpen met het kopen van mijn Opel Rocks e.<br>Netjes ook een nieuw slot ingezet en naar afspraak voor de deur geleverd.<br>Ik raad dit bedrijf met een jonge ondernemer zeer aan"),
+    ("Yoshua Sietaram", "3 reviews", "juni 2026", "#00695c", "Hier mijn eerste auto gekocht, heel fijn en netjes geholpen. Geduldig tot ik de juiste keuze had gemaakt en mij daarbij begeleid. Top ervaring gehad!"),
 ]
-REVIEWBLOK = '<div class="reviews">' + "".join(f'<figure><blockquote>{t}</blockquote><figcaption>{n}, via Google</figcaption></figure>' for n, t in REVIEWS) + "</div>"
+GOOGLE = "https://www.google.com/maps/search/?api=1&amp;query=JG+Mobility+Barendrecht"
+G_LOGO = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
+STERREN = f'<span class="sterren" role="img" aria-label="5 van 5 sterren">{icon("star-fill") * 5}</span>'
+REVIEWKAARTEN = '<ul class="greviews" tabindex="0" aria-label="Google-reviews">' + "".join(f'<li><div class="gkop"><i style="background:{kleur}" aria-hidden="true">{naam[0]}</i><p><b>{naam}</b><span>{profiel}</span></p>{G_LOGO}</div><p class="gster">{STERREN}<span>{maand}</span></p><blockquote>{tekst}</blockquote></li>' for naam, profiel, maand, kleur, tekst in REVIEWS) + "</ul>"
+
+
+def reviewblok(kop="h2", meer=True):
+    knop = link("Alle reviews", "reviews.html", "knop lijn") if meer else link("Bekijk op Google", GOOGLE, "knop lijn")
+    return f'<section class="wrap blok gblok"><{kop}>Wat klanten zeggen</{kop}><p class="gscore">{G_LOGO}<b>5,0</b>{STERREN}<span>op Google</span></p>{REVIEWKAARTEN}{knop}</section>'
+
+
 VERKOCHTSTRIP = f'<ul class="strip" data-strip aria-label="Recent verkochte auto\'s">{"".join(map(verkochtkaart, VERKOCHT))}</ul>'
 BREED = """<div class="breed"><img src="img/breed-17.webp" alt="Zwarte BMW X5, verkocht door JG Mobility" width="1672" height="750" loading="lazy">
 <span class="woord" style="--g:16.3cqw" aria-hidden="true">VERKOCHT</span><img class="los" src="img/breed-17-los.webp" alt="" width="1672" height="750" loading="lazy"></div>"""
@@ -203,7 +215,7 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <section class="wrap jimi"><img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160" loading="lazy">
 <div><h2>Je hebt altijd Jimi aan de lijn</h2><p>Geen gladde verkooppraatjes en geen standaard scripts, maar oprecht advies van iemand die van auto's houdt.</p>
 <ul class="vink"><li>{icon('check')}De prijs die je ziet, is de prijs</li><li>{icon('check')}Inruil van je auto of bus is mogelijk</li><li>{icon('check')}Papieren, kenteken en aflevering geregeld</li></ul>{link('Maak kennis met Jimi', 'over-ons.html', 'knop lijn')}</div></section>
-<section class="wrap blok"><h2>5,0 op Google, uit 3 reviews</h2>{REVIEWBLOK}<a class="stil na" href="reviews.html">Naar alle reviews</a></section>
+{reviewblok()}
 <section class="lease" id="leasen"><div class="wrap"><div><h2>Zakelijk rijden met financial lease</h2><p class="lede">De auto staat vanaf dag één op naam van je onderneming. Wij verzorgen de aanvraag bij In Lease Auto's.</p>{link('Bereken je maandbedrag', 'leasen.html')}</div>
 <ul class="vink"><li>{icon('check')}Meestal binnen 24 uur uitslag</li><li>{icon('check')}Geen jaarcijfers nodig</li><li>{icon('check')}Geen kilometerbeperking</li><li>{icon('check')}Je wordt eigenaar van de auto</li></ul></div></section>"""
 
@@ -233,7 +245,7 @@ TAXATIE = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Wat i
 OVER = f"""<section class="wrap jimi kopblok"><img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160"><div><h1>Van liefhebber tot liefhebber</h1>
 <p>Zolang ik me kan herinneren, draait bij mij alles om auto's. Als kind stond ik al met mijn neus tegen het raam van showrooms gedrukt. Als tiener ging elke verdiende euro in een potje voor mijn eerste eigen wagen.</p>
 <p>Ik leerde het vak bij verschillende dealers en ontdekte waar mijn hart ligt: mensen eerlijk vooruithelpen. Daarom doe ik het nu anders. Vanuit Barendrecht help ik je bij de aankoop of verkoop van je auto, met alle tijd en aandacht voor jou.</p><p><b>Jimi Gaillard</b>, oprichter en eigenaar</p></div></section>
-<section class="wrap blok"><h2>Wat klanten zeggen</h2>{REVIEWBLOK}<a class="stil na" href="reviews.html">Naar alle reviews</a></section>"""
+{reviewblok()}"""
 
 INRUILEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Ruil je auto in</h1><p class="lede">De waarde van je huidige auto of bus gaat direct van de volgende af. Je hoort binnen 24 uur een voorstel.</p>
 {vink('Gratis en vrijblijvend', 'Alle merken en modellen', 'Ook met schade of veel kilometers', 'Papieren en kenteken geregeld')}</div>{aanvraag('inruilen')}</section>
@@ -260,9 +272,7 @@ VERKOCHTP = f"""<section class="kopblok wrap"><h1>Verkocht</h1><p class="lede">{
 <section class="wrap"><ul class="raster">{''.join(map(verkochtkaart, VERKOCHT))}</ul></section>
 <section class="navy blok naar-voet"><div class="wrap inruil"><div><h2>Staat die van jou hier straks ook?</h2><p class="lede">Verkoop hem direct of laat hem verkopen terwijl je doorrijdt.</p></div>{plaat('k-verkocht', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}</div></section>"""
 
-REVIEWP = f"""<section class="kopblok wrap"><h1>5,0 op Google</h1><p class="lede">Uit 3 reviews. Dit schreven klanten zelf.</p></section>
-<section class="wrap reviews groot">{''.join(f'<figure><blockquote>{t}</blockquote><figcaption>{n}, via Google</figcaption></figure>' for n, t in REVIEWS)}</section>
-<section class="wrap blok"><h2>Ook klant geweest?</h2><p class="lede">Je helpt Jimi en de volgende koper met een eerlijke review.</p>{link('Naar Google', 'https://www.google.com/maps/search/?api=1&amp;query=JG+Mobility+Barendrecht', 'knop lijn')}</section>"""
+REVIEWP = reviewblok("h1", False)
 
 FAQ = [
     ("Je auto verkopen", [
@@ -394,7 +404,6 @@ def tabbladen(items):
     return f'<div class="tabs" data-tabs><div class="tabrij" role="tablist" aria-label="Alles over deze auto">{knoppen}</div>{panelen}</div>'
 
 
-STERREN = f'<span class="sterren" role="img" aria-label="5 van 5 sterren">{icon("star-fill") * 5}</span>'
 
 
 def autopagina(a):
@@ -412,7 +421,6 @@ def autopagina(a):
     opties = '<div class="opties">' + "".join(f"<div><h3>{t}</h3><ul>" + "".join(f"<li>{icon('check')}{o}</li>" for o in l) + "</ul></div>" for t, l in d["opties"]) + "</div>"
     financieren = f'<div class="financ"><p class="bedrag"><b>€ {lease(a["prijs"])}</b> per maand</p><p>Zakelijke lease over 72 maanden, zonder aanbetaling en met een slottermijn van € {getal(round(a["prijs"] * .15))}. Dit is een indicatie. In de meeste gevallen heb je binnen 24 uur uitslag.</p><div class="knoppen">{link("Reken zelf verder", "leasen.html")}{link("Bespreek het met Jimi", "contact.html?soort=leasen&amp;auto=" + str(i) + "#afspraak", "knop lijn")}</div></div>'
     ander = next(b for b in TE_KOOP if b["id"] != i)
-    kaarten = "".join(f'<figure>{STERREN}<blockquote>{t}</blockquote><figcaption><i aria-hidden="true">{naam[0]}</i><span><b>{naam}</b>via Google</span></figcaption></figure>' for naam, t in REVIEWS)
     return f"""<section class="podium" data-podium><div class="draai" data-draai role="group" aria-label="Draai de {volledig} rond" tabindex="0">{lagen}<span class="woord" aria-hidden="true">{a['woord']}</span>
 <div class="draaiknoppen"><button type="button" data-draai-stap="-1" aria-label="Draai naar links">{icon('caret-left')}</button><span>{icon('arrows-clockwise')}Sleep om te draaien</span><button type="button" data-draai-stap="1" aria-label="Draai naar rechts">{icon('caret-right')}</button></div></div>
 <div class="dash"><div class="dash-naam"><h1>{volledig}</h1><p>{a['jaar']}, {getal(a['km'])} km, {a['bak'].lower()}</p></div>
@@ -422,7 +430,7 @@ def autopagina(a):
 <section class="wrap blok"><h2>Alles over deze auto</h2>{tabbladen([("specs", "Specificaties", specs), ("beschrijving", "Beschrijving", beschrijving), ("opties", "Opties", opties), ("financieren", "Financieren", financieren)])}</section>
 <section class="wrap mozaiek" aria-label="Foto's">{mozaiek}<button class="knop wit" type="button" data-open="fotos" data-foto="0">{icon('images')}Alle {n} foto's</button></section>
 <section class="wrap belbalk"><h2>Vraag het Jimi</h2><div>{link('Auto inruilen', f'inruilen.html?auto={i}', 'knop wit')}<a href="mailto:info@jgmobility.nl?subject={quote(volledig)}">{icon('envelope-simple')}info@jgmobility.nl</a><a href="{TEL}">{icon('phone')}{TEL_TXT}</a><a href="{wa(f'Hoi Jimi, ik heb een vraag over de {volledig}.')}" target="_blank" rel="noopener">{icon('whatsapp-logo')}WhatsApp</a></div></section>
-<section class="wrap blok"><h2>Wat klanten zeggen</h2><div class="reviewkaarten">{kaarten}</div></section>
+{reviewblok()}
 <section class="navy blok"><div class="wrap inruil"><div><h2>Je huidige auto inruilen?</h2><p class="lede">De waarde gaat direct van de {volledig} af.</p></div>{plaat('k-auto', 'Vul je kenteken in, je hoort binnen 24 uur een voorstel.', 'Vraag voorstel aan', 'inruilen', i)}</div></section>
 <section class="wrap blok"><h2>Ook te koop</h2><div class="koop2">{koopkaart(ander)}<a class="tegel" href="zoekopdracht.html"><h3>Toch iets anders in gedachten?</h3><p>Vertel Jimi wat je zoekt, dan kijkt hij mee in zijn netwerk.</p><span class="knop wit">Laat Jimi meezoeken{icon('arrow-right')}</span></a></div></section>
 <div class="kooplijn" data-kooplijn inert><img src="img/auto/{i}-00-s.webp" alt="" width="240" height="180"><p><b>{volledig}</b><span>€ {getal(a['prijs'])}</span></p>{link('Plan een proefrit', afspraak, 'knop wit')}</div>
