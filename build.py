@@ -272,8 +272,8 @@ def reviewblok(kop="h2", meer=True):
 
 
 VERKOCHTSTRIP = f'<ul class="strip" data-strip aria-label="Recent verkochte auto\'s">{WEG}</ul>'
-BREED = """<div class="breed"><img src="img/breed-17.webp" alt="Zwarte BMW X5, verkocht door JG Mobility" width="1672" height="750" loading="lazy">
-<span class="woord" style="--g:16.3cqw" aria-hidden="true">VERKOCHT</span><img class="los" src="img/breed-17-los.webp" alt="" width="1672" height="750" loading="lazy"></div>"""
+BREED = """<div class="breed"><img src="img/breed-17.webp" alt="Donkerblauwe BMW X5, verkocht door JG Mobility" width="1448" height="1086" loading="lazy">
+<span class="woord" style="--g:16.3cqw" aria-hidden="true">VERKOCHT</span><img class="los" src="img/breed-17-los.webp" alt="" width="1448" height="1086" loading="lazy"></div>"""
 STAPLIJST = stappen(STAPPEN)
 BUSSEN = [
     ("Sprinter", "Mercedes-Benz", "Voor installateurs, koeriers en een werkplaats op wielen."),
@@ -299,9 +299,6 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <section class="consig"><div class="wrap kop"><h2>Jij rijdt door. Wij verkopen.</h2><p class="lede">Dat is consignatie: je auto staat te koop, maar gewoon bij jou voor de deur.</p></div>{BREED}
 <div class="wrap">{STAPLIJST}{link('Meld je auto aan', 'consignatie.html#aanmelden')}</div></section>
 <section class="blok"><div class="wrap"><h2>{TOTAAL} auto's vonden al een nieuwe eigenaar</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>
-<section class="wrap jimi trio"><div><h2>Je hebt altijd Jimi aan de lijn</h2><p>Geen gladde verkooppraatjes en geen standaard scripts, maar oprecht advies van iemand die van auto's houdt.</p></div>
-<img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160" loading="lazy">
-<div><ul class="vink"><li>{icon('check')}De prijs die je ziet, is de prijs</li><li>{icon('check')}Inruil van je auto of bus is mogelijk</li><li>{icon('check')}Papieren, kenteken en aflevering geregeld</li></ul>{link('Maak kennis met Jimi', 'over-ons.html', 'knop lijn')}</div></section>
 {reviewblok()}
 <section class="lease" id="leasen"><div class="wrap"><div><h2>Zakelijk rijden met financial lease</h2><p class="lede">De auto staat vanaf dag één op naam van je onderneming. Wij verzorgen de aanvraag bij In Lease Auto's.</p>{link('Bereken je maandbedrag', 'leasen.html')}</div>
 <ul class="vink"><li>{icon('check')}Meestal binnen 24 uur uitslag</li><li>{icon('check')}Geen jaarcijfers nodig</li><li>{icon('check')}Geen kilometerbeperking</li><li>{icon('check')}Je wordt eigenaar van de auto</li></ul></div></section>"""
