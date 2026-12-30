@@ -314,7 +314,14 @@ body{font-size:16px}.lede,.hero-t p{font-size:16px}.knop{min-height:48px;padding
 .opties>div,.busplus dl>div{background:var(--muur);padding:22px}.busrij>li{flex-basis:74%}
 .mozaiek{margin-inline:0}.mozaiek>button:not(.knop):nth-child(n){aspect-ratio:4/3}.mozaiek .knop{position:static;flex-basis:auto;align-self:stretch;height:auto;background:var(--navy);color:#fff}
 .belbalk>div{width:100%;flex-direction:column}.belbalk a.knop{justify-content:space-between}.kooplijn{padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom));gap:12px}.kooplijn img{display:none}.kooplijn .knop{padding:0 16px}
-.cookies{left:12px;right:12px;width:auto;bottom:12px;padding:20px}.contour{width:58%;margin:0 var(--pad) 22px}.voet-merk img{height:52px}.voet-merk>p:not(.soc){margin:14px 0 6px}.voet{font-size:15px}.voet h2{font-size:17px;margin-bottom:6px}.slot{gap:18px}.onder nav{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;width:100%}.onder nav>*{padding:0!important}.onder nav>*::before{display:none}
+.cookies{left:12px;right:12px;width:auto;bottom:12px;padding:20px}
+/* Footer: alles op dezelfde twee kolommen, van rand tot rand */
+.voet{font-size:15px}.voet h2{font-size:16px;margin-bottom:4px}.slot{gap:18px;padding-block:36px}.slot .knop{width:100%;justify-content:space-between}
+.voet-g,.onder nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.voet-g{padding-block:24px 32px;border-top:1px solid #1d3159}
+.voet-merk{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.voet-merk img{height:44px}.voet-merk>p:not(.soc){display:none}.voet-merk .soc{margin:0 -12px 0 0}
+.voet-g>div:last-child p:not(.open){padding-top:5px}.voet .open{margin:8px 0}
+.contour{width:auto;margin:0 var(--pad) 28px}
+.onder .wrap{gap:0;padding-block:14px 20px}.onder nav{width:100%;row-gap:0;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #1d3159}.onder nav>*{min-height:40px;padding:0!important}.onder nav>*::before{display:none}.onder p{width:100%;font-size:13px;text-wrap:balance}.fb{margin:0;min-height:40px;font-size:13px}
 .hero-t{padding-block:96px 44px}.leasekop,.autokort,.kiezer,.jimi,.lease .wrap,.tweeluik,.vragen,.inruil{grid-template-columns:minmax(0,1fr)}
 .trio{gap:26px}.trio img{grid-area:auto;width:min(70%,280px)}.aanvraag .autorij{grid-template-columns:84px minmax(0,1fr) 24px;gap:2px 14px;padding:12px 14px}.autorij img{width:84px;height:64px;grid-row:1/3}.autorij[data-merk] .autonaam{align-self:end}.autoprijs{grid-column:2;align-self:start}.autoprijs b{font-size:18px}.aanvraag .autorij input{grid-area:1/3/3/4}.autorij:not([data-merk]) .autonaam{grid-area:1/1/3/3}.filters{grid-template-columns:1fr 1fr;padding:14px}.fotovak{padding:18px}.plaat{max-width:none}.plaatrij .knop{flex:1 1 100%}
 .kaart-t{flex-direction:column;gap:10px}.kaart .prijs{text-align:left}.kaart-t p{font-size:15px}.prijs span{font-size:14px}
@@ -323,7 +330,7 @@ body{font-size:16px}.lede,.hero-t p{font-size:16px}.knop{min-height:48px;padding
 .kaartkop,.direct,.uitleg,.keuzes.twee{grid-template-columns:minmax(0,1fr)}.kaartkop{min-height:0}.kaartkop>div{padding:36px var(--pad)}.kaartkop iframe{height:400px}.direct{padding:8px 0}.direct a{padding:16px var(--pad)}.knoppen .knop{flex:1 1 100%}.maand span{min-height:46px}.dagtijd{grid-template-columns:minmax(0,1fr);gap:0}.tijden .chips{grid-template-columns:repeat(4,1fr)}.voortgang button{font-size:15px;white-space:nowrap}.keuzes.twee{gap:8px}.keuzes.twee .keuze span{padding:14px 16px}.vakjes{grid-template-columns:minmax(0,1fr)}.panelen dl{gap:14px;grid-template-columns:1fr}.velden{grid-template-columns:1fr}
 .plak{position:static}.feiten{grid-template-columns:1fr 1fr}
 .tegen th,.tegen td{padding:14px 10px 14px 0;line-height:1.35}.tegen td:nth-child(2),.tegen th:nth-child(2),.tegen td:nth-child(3),.tegen thead th:nth-child(3){padding-inline:12px}.tegen thead th{font-size:18px}
-.slot{flex-direction:column;align-items:flex-start}.voet-g{grid-template-columns:1fr 1fr;gap:24px 20px}.voet-g>div{grid-column:1/-1}.fb{margin-left:0}
+.slot{flex-direction:column;align-items:flex-start}
 .klaar dl div{grid-template-columns:1fr;gap:0}.bediening{bottom:76px}.mini{height:76px}.mini button{flex-basis:92px}.mini img{width:92px;height:69px}.mini [aria-current] img{height:63px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
