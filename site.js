@@ -136,20 +136,6 @@ if (typeof document !== 'undefined') {
   $$('[data-keuze]').forEach((b) => b.addEventListener('click', () => kies(b.dataset.keuze === 'eigen' ? $('[data-externe-inhoud]').checked : b.dataset.keuze === 'alles')));
   $$('[data-sta-toe]').forEach((b) => b.addEventListener('click', () => kies(true)));
 
-  // Bedrijfsnaam op de zijkant van de bus: lange namen worden kleiner, zodat ze op de deur passen.
-  const busveld = $('[data-busveld]');
-  if (busveld) {
-    const naam = $('[data-busnaam]'), invoer = $('input', busveld);
-    const zetNaam = () => {
-      naam.textContent = invoer.value.trim().toUpperCase() || 'JOUW NAAM';
-      naam.setAttribute('font-size', 50);
-      naam.setAttribute('font-size', Math.min(50, (50 * 186) / naam.getComputedTextLength()));
-    };
-    busveld.hidden = false;
-    invoer.addEventListener('input', zetNaam);
-    document.fonts.ready.then(zetNaam);
-  }
-
   const contour = $('[data-contour]');
   $('.voet').addEventListener('pointermove', (e) => {
     const r = contour.getBoundingClientRect();
