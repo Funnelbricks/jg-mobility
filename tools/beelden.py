@@ -56,8 +56,8 @@ bewaar(Image.open(BRON / 'src/17-00.img').convert('RGB').crop(vak), 'breed-17.we
 bewaar(Image.open(BRON / 'cut/17.png').crop(vak), 'breed-17-los.webp', 84)
 
 P = Path('C:/Projects/Claude Code Website/JG MOBILITY/website/public')
-jimi = Image.open(P / 'jimi-showroom.png').convert('RGB')
-bewaar(jimi.crop((250, 420, 1152, 1366)), 'jimi.webp', 82)
+jimi = Image.open('C:/Users/Gebruiker/OneDrive - Q4S/Documenten/Opdrachten/Funnelbricks/Projecten/JG Mobility/Afbeeldingen/jimi-bmw.png').convert('RGB')
+bewaar(jimi.crop((160, 20, 1204, 1180)), 'jimi-bmw.webp', 86)
 alfa = Image.open(P / 'JG Mobility Transparant.png').convert('RGBA').getchannel('A')
 alfa = alfa.crop(alfa.getbbox()); alfa.thumbnail((400, 400))
 for naam, kleur in (('logo-wit', (255, 255, 255)), ('logo-navy', (0, 19, 55))):

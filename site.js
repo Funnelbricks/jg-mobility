@@ -40,6 +40,16 @@ if (typeof document !== 'undefined') {
     });
   }, { passive: true });
 
+  // Op een telefoon is er geen hover: laat de animatie eerst zien en ga dan pas naar het aanbod.
+  const wisser = $('.wisser');
+  wisser.addEventListener('click', (e) => {
+    if (rustig || matchMedia('(hover:hover)').matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    wisser.classList.add('aan');
+    setTimeout(() => { location.href = wisser.href; }, 380);
+  });
+  addEventListener('pageshow', () => wisser.classList.remove('aan'));
+
   // Vensters (menu, foto's, cookies): de browser regelt focus en Escape zelf.
   document.addEventListener('click', (e) => {
     const open = e.target.closest('[data-open]');

@@ -200,7 +200,7 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <section class="consig"><div class="wrap kop"><h2>Jij rijdt door. Wij verkopen.</h2><p class="lede">Dat is consignatie: je auto staat te koop, maar gewoon bij jou voor de deur.</p></div>{BREED}
 <div class="wrap">{STAPLIJST}{link('Meld je auto aan', 'consignatie.html#aanmelden')}</div></section>
 <section class="blok"><div class="wrap"><h2>{DATA['verkocht_totaal']} auto's vonden al een nieuwe eigenaar</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>
-<section class="wrap jimi"><img src="img/jimi.webp" alt="Jimi Gaillard naast een zwarte BMW" width="902" height="946" loading="lazy">
+<section class="wrap jimi"><img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160" loading="lazy">
 <div><h2>Je hebt altijd Jimi aan de lijn</h2><p>Geen gladde verkooppraatjes en geen standaard scripts, maar oprecht advies van iemand die van auto's houdt.</p>
 <ul class="vink"><li>{icon('check')}De prijs die je ziet, is de prijs</li><li>{icon('check')}Inruil van je auto of bus is mogelijk</li><li>{icon('check')}Papieren, kenteken en aflevering geregeld</li></ul>{link('Maak kennis met Jimi', 'over-ons.html', 'knop lijn')}</div></section>
 <section class="wrap blok"><h2>5,0 op Google, uit 3 reviews</h2>{REVIEWBLOK}<a class="stil na" href="reviews.html">Naar alle reviews</a></section>
@@ -230,7 +230,7 @@ TAXATIE = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Wat i
 <ul class="vink"><li>{icon('check')}Gratis en vrijblijvend</li><li>{icon('check')}Alle merken en modellen</li><li>{icon('check')}Ook met schade of veel kilometers</li><li>{icon('check')}Betaling direct na overdracht</li></ul></div>{aanvraag()}</section>
 <section class="navy blok"><div class="wrap"><h2>Nog niet zeker wat je wilt?</h2><p class="lede">Zet de drie manieren naast elkaar.</p>{kiezer()}</div></section>"""
 
-OVER = f"""<section class="wrap jimi kopblok"><img src="img/jimi.webp" alt="Jimi Gaillard naast een zwarte BMW" width="902" height="946"><div><h1>Van liefhebber tot liefhebber</h1>
+OVER = f"""<section class="wrap jimi kopblok"><img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160"><div><h1>Van liefhebber tot liefhebber</h1>
 <p>Zolang ik me kan herinneren, draait bij mij alles om auto's. Als kind stond ik al met mijn neus tegen het raam van showrooms gedrukt. Als tiener ging elke verdiende euro in een potje voor mijn eerste eigen wagen.</p>
 <p>Ik leerde het vak bij verschillende dealers en ontdekte waar mijn hart ligt: mensen eerlijk vooruithelpen. Daarom doe ik het nu anders. Vanuit Barendrecht help ik je bij de aankoop of verkoop van je auto, met alle tijd en aandacht voor jou.</p><p><b>Jimi Gaillard</b>, oprichter en eigenaar</p></div></section>
 <section class="wrap blok"><h2>Wat klanten zeggen</h2>{REVIEWBLOK}<a class="stil na" href="reviews.html">Naar alle reviews</a></section>"""
@@ -444,7 +444,7 @@ def pagina(slug, titel, oms, body):
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style></head><body class="{'op-hero' if hero else 'op-auto' if slug in SLUG.values() else ''}"><a class="skip" href="#inhoud">Naar de inhoud</a><div id="wacht"></div>
 <header class="bar"><a class="logo" href="index.html" aria-label="JG Mobility, naar home"><img class="l-wit" src="img/logo-wit.png" alt="" width="400" height="364"><img class="l-navy" src="img/logo-navy.png" alt="" width="400" height="364"></a>
-<a class="bel" href="{TEL}">{icon('phone')}<span>{TEL_TXT}</span></a><a class="knop lijn kopknop" href="aanbod.html">Aanbod</a><button class="knop kopknop" type="button" data-open="menu" aria-haspopup="dialog">Menu{icon('list')}</button></header>
+<a class="knop kopknop wisser" href="aanbod.html"{' aria-current="page"' if slug == 'aanbod' else ''}>Aanbod</a><button class="knop kopknop" type="button" data-open="menu" aria-haspopup="dialog">Menu{icon('list')}</button></header>
 <dialog class="menu" id="menu" aria-label="Menu"><button class="knop wit kopknop" type="button" data-dicht>Sluit{icon('x')}</button><nav aria-label="Hoofdmenu">{nav}</nav><div class="menu-onder">{SOCIAAL}<button type="button" class="tekst" data-open="cookiekeuze">Cookie-instellingen</button></div></dialog>
 <main id="inhoud">{body}</main>
 <footer class="voet">{slot}<div class="wrap voet-g"><div class="voet-merk"><img src="img/logo-wit.png" alt="JG Mobility" width="400" height="364" loading="lazy"><p>Bedrijfswagens en geselecteerde occasions. Eén aanspreekpunt, van eerste vraag tot sleutel.</p>{SOCIAAL}</div>

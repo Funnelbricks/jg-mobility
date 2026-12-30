@@ -34,10 +34,12 @@ h3{font-size:clamp(20px,1.6vw,25px);line-height:1.2;letter-spacing:-.02em}
 .bar{position:fixed;inset:0 0 auto;z-index:20;height:76px;padding-inline:var(--pad);display:flex;align-items:center;gap:32px;background:#fff;box-shadow:0 1px 0 var(--lijn);transition:transform .4s var(--uit),background .3s,color .3s}
 .bar.weg{transform:translateY(-101%)}
 .logo img{height:46px;width:auto}.l-wit{display:none}
-.bel{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
-.bel{margin-left:auto}.kopknop{min-height:46px;padding:0 20px}.kopknop+.kopknop{margin-left:-20px}.kopknop:hover .i:last-child{transform:none}
+.kopknop{min-height:46px;padding:0 20px}.kopknop+.kopknop{margin-left:-20px}.kopknop:hover .i:last-child{transform:none}
+/* Aanbod: een wit vlak schuift erin en de tekst kleurt donkerblauw */
+.wisser{margin-left:auto;background:linear-gradient(#fff,#fff) 0 0/0 100% no-repeat var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);transition:background-size .4s var(--uit),color .25s .08s,transform .15s}
+.wisser:hover,.wisser:focus-visible,.wisser:active,.wisser.aan,.wisser[aria-current]{background:linear-gradient(#fff,#fff) 0 0/100% 100% no-repeat var(--navy);color:var(--navy)}
 .op-hero .bar:not(.vast){background:none;box-shadow:none;color:#fff}
-.op-hero .bar:not(.vast) .kopknop{background:#fff;color:var(--navy)}.op-hero .bar:not(.vast) .kopknop.lijn{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.op-hero .bar:not(.vast) .kopknop:not(.wisser){background:#fff;color:var(--navy)}.op-hero .bar:not(.vast) .wisser{background-color:transparent;box-shadow:inset 0 0 0 1.5px #fff}
 .op-hero .bar:not(.vast) .l-wit{display:block}.op-hero .bar:not(.vast) .l-navy{display:none}
 html:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::backdrop{background:rgb(0 10 30/.62)}
@@ -260,7 +262,7 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 }
 @media (max-width:760px){
 body{padding-bottom:58px}
-.bel{display:none}.kopknop:first-of-type{margin-left:auto}.kopknop{padding:0 16px}.zij{display:none}.menu nav a{font-size:clamp(32px,6.2vh,46px)}
+.kopknop{padding:0 16px}.zij{display:none}.menu nav a{font-size:clamp(32px,6.2vh,46px)}
 .draai{height:auto;min-height:0;aspect-ratio:1.36}.draai .woord{font-size:min(30cqw,50cqh);top:4cqh}.draaiknoppen{bottom:10px;font-size:14px}.draaiknoppen button{width:44px;height:44px}
 .dash{grid-template-columns:minmax(0,1fr);padding-block:24px}.meters{justify-content:space-between;order:3}.meter{width:min(28vw,108px);height:min(28vw,108px)}.tegels{justify-self:stretch}.tegels p{flex:1}.dash>.knop{justify-self:stretch;order:2}.dash h1{font-size:30px}
 .hoofdstuk{height:86svh}.hoofdstuk .wrap{padding-bottom:100px}.specs{grid-template-columns:1fr}.tabrij{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}.tabrij button{flex:none;padding:0 18px}
