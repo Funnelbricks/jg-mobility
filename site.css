@@ -49,9 +49,11 @@ dialog{border:0;padding:0;color:inherit;max-width:none;max-height:none}dialog::b
 .menu nav:hover a:not(:hover){opacity:.42}.menu nav a:hover,.menu nav a:focus-visible{transform:translateX(14px)}.menu [aria-current]{color:var(--geel)}
 .menu-onder{display:flex;justify-content:space-between;align-items:center;gap:20px;color:#c3cbdb}.menu-onder .tekst{padding:0;min-height:44px}
 .soc{display:flex;gap:6px;margin-left:-12px}.soc a{padding:12px;font-size:22px;line-height:0}.soc a:hover{color:#fff}
-.zij{position:fixed;right:0;top:50%;z-index:14;transform:translateY(-50%);display:grid;gap:1px;background:#1d3159;color:#fff}
-.zij a{display:flex;align-items:center;height:52px;width:48px;margin-left:auto;padding-left:13px;gap:14px;background:var(--navy);font-size:17px;font-weight:600;overflow:hidden;transition:width .35s var(--uit),margin .35s var(--uit),background .2s}.zij .i{font-size:18px}
-.zij a:hover,.zij a:focus-visible{width:148px;margin-left:-100px;background:var(--navy2)}.zij span{opacity:0;transition:opacity .2s}.zij a:hover span,.zij a:focus-visible span{opacity:1}
+/* Contactbalk: de knoppen staan stil, alleen het label ernaast wordt onthuld. Geen breedte of marge animeren, dat hapert. */
+.zij{position:fixed;right:0;top:calc(50% - 79px);z-index:14;display:grid;gap:1px;color:#fff}
+.zij a{position:relative;display:grid;place-items:center;width:48px;height:52px;background:var(--navy);transition:background-color .2s}.zij .i{font-size:20px}
+.zij span{position:absolute;right:100%;top:0;height:100%;width:112px;display:flex;align-items:center;padding-left:20px;background:var(--navy2);font-size:17px;font-weight:600;clip-path:inset(0 0 0 100%);transition:clip-path .28s var(--uit)}
+.zij a:hover,.zij a:focus-visible{background:var(--navy2)}.zij a:hover span,.zij a:focus-visible span{clip-path:inset(0)}
 @media (prefers-reduced-motion:no-preference){.menu[open]{animation:inschuif .5s var(--uit)}.menu[open] nav a{animation:opkom .6s var(--uit) both;animation-delay:calc(80ms + sibling-index()*35ms)}
 @keyframes inschuif{from{transform:translateX(100%)}}@keyframes opkom{from{transform:translateX(50px);opacity:0}}}
 
@@ -107,9 +109,15 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 .kaart-t p,.prijs span{color:var(--grijs);font-size:16px}
 .prijs b{display:block;font-size:clamp(24px,2vw,32px);font-weight:700;font-stretch:112%;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}.kaart .prijs{text-align:right;flex:none}
 
-.meezoek{display:grid;grid-template-columns:1fr 1fr;gap:32px clamp(32px,5vw,88px);align-items:end;padding-bottom:clamp(72px,9vw,144px)}
-.meezoek h2{font-size:clamp(26px,2.5vw,38px)}.meezoek p{margin-top:12px;color:var(--grijs);max-width:50ch}
-.modellen{display:flex;flex-wrap:wrap;gap:10px}.modellen a{min-height:50px;display:flex;align-items:center;padding:0 20px;background:var(--muur);font-weight:600;transition:background .2s,color .2s}.modellen a:hover{background:var(--navy);color:#fff}
+.bus{padding-bottom:clamp(72px,9vw,144px)}section+.bus{margin-top:clamp(0px,1vw,16px)}
+.busbeeld{position:relative;overflow:clip;background:var(--muur)}.busbeeld img{display:block;width:100%;height:clamp(480px,41.6vw,820px);object-fit:cover;object-position:100% 60%}
+.busbeeld .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.busbeeld h2{font-size:clamp(38px,4.6vw,84px);line-height:1;letter-spacing:-.04em;max-width:9.5ch}.busbeeld .lede{max-width:36ch;color:var(--navy)}.busbeeld .knoppen{margin-top:30px}
+@media (max-width:1280px){.busbeeld .knoppen{flex-direction:column}}
+@media (max-width:1000px){.busbeeld img{height:auto;aspect-ratio:1448/1040}.busbeeld .wrap{position:static;padding-block:28px 34px}.busbeeld h2{font-size:clamp(38px,8vw,60px);max-width:none}.busbeeld .lede{max-width:52ch}.busbeeld .knoppen{flex-direction:row}}
+.busonder{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(40px,6vw,112px);padding-top:clamp(44px,5vw,80px)}.busonder h3{font-size:clamp(24px,2vw,32px);letter-spacing:-.025em;margin-bottom:20px}
+.busrij a{display:grid;grid-template-columns:minmax(150px,.55fr) 1fr auto;align-items:center;gap:20px;min-height:76px;padding:12px 22px;margin-bottom:8px;background:var(--muur);transition:background-color .2s,color .2s}.busrij b{font-size:clamp(22px,1.9vw,30px);font-stretch:110%;letter-spacing:-.03em}.busrij span{line-height:1.4}.busrij .i{font-size:22px;transition:transform .3s var(--uit)}
+.busrij a:hover,.busrij a:focus-visible{background:var(--navy);color:#fff}.busrij a:hover .i{transform:translateX(6px)}
+.busplus dl>div+div{margin-top:26px}.busplus dt{font-weight:700;font-size:19px}.busplus dd{margin:6px 0 0;color:var(--grijs);line-height:1.5}.busplus a{color:var(--navy);text-decoration:underline;text-underline-offset:4px}
 
 /* Navy vlak en kiezer */
 .navy{background:var(--navy);color:#fff}.navy .lede{color:#c3cbdb}
@@ -275,9 +283,10 @@ body{padding-bottom:58px}
 .mozaiek{grid-template-columns:1fr 1fr;grid-template-rows:auto}.mozaiek>button:first-child{grid-row:auto;grid-column:1/-1;aspect-ratio:4/3}.mozaiek .knop{position:static;grid-column:1/-1;background:var(--navy);color:#fff}
 .belbalk>div{width:100%;flex-direction:column}.belbalk a.knop{justify-content:space-between}.op-auto .duim{display:none!important}body.op-auto{padding-bottom:0}.kooplijn{padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom));gap:12px}.kooplijn img{display:none}.kooplijn .knop{padding:0 16px}
 .cookies{left:12px;right:12px;width:auto;bottom:70px;padding:20px}.op-auto .cookies{bottom:12px}.contour .breeduit{display:none}.contour .smal{display:block}.contour .smal+.smal{margin-top:10px}.contour{padding-inline:var(--pad);margin-bottom:24px}.onder nav{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;width:100%}.onder nav>*{padding:0!important}.onder nav>*::before{display:none}
-.hero-t{padding-top:96px}.deuren,.koop2,.meezoek,.kiezer,.jimi,.lease .wrap,.tweeluik,.vragen,.inruil{grid-template-columns:minmax(0,1fr)}
+.hero-t{padding-top:96px}.deuren,.koop2,.busonder,.kiezer,.jimi,.lease .wrap,.tweeluik,.vragen,.inruil{grid-template-columns:minmax(0,1fr)}
 .verkoop{order:-1}.deur{padding:26px var(--pad)}.plaat{max-width:none}.plaatrij .knop{flex:1 1 100%}
 .kaart-t{gap:14px}.kaart-t p{font-size:15px}.prijs span{font-size:14px}
+.busrij a{grid-template-columns:1fr auto;gap:2px 16px;padding:14px 18px}.busrij span{grid-column:1;grid-row:2}.busrij .i{grid-row:1/3;grid-column:2}
 .breed{aspect-ratio:4/3}.breed img{object-position:52% 50%}.breed .woord{top:9%}
 .stappen,.stappen.n3{grid-template-columns:1fr;gap:26px}.kaartkop,.direct,.uitleg,.keuzes.twee{grid-template-columns:minmax(0,1fr)}.kaartkop{min-height:0}.kaartkop>div{padding:36px var(--pad)}.kaartkop iframe{height:400px}.direct{padding:8px 0}.direct a{padding:16px var(--pad)}.knoppen .knop{flex:1 1 100%}.maand span{min-height:46px}.dagtijd{grid-template-columns:minmax(0,1fr);gap:0}.tijden .chips{grid-template-columns:repeat(4,1fr)}.voortgang button{font-size:15px;white-space:nowrap}.keuzes.twee{gap:8px}.keuzes.twee .keuze span{padding:14px 16px}.volg{width:100%}.panelen dl{gap:26px;grid-template-columns:1fr}.velden{grid-template-columns:1fr}
 .plak{position:static}.feiten{grid-template-columns:1fr 1fr}.opties{grid-template-columns:1fr}

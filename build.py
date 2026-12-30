@@ -198,16 +198,25 @@ VERKOCHTSTRIP = f'<ul class="strip" data-strip aria-label="Recent verkochte auto
 BREED = """<div class="breed"><img src="img/breed-17.webp" alt="Zwarte BMW X5, verkocht door JG Mobility" width="1672" height="750" loading="lazy">
 <span class="woord" style="--g:16.3cqw" aria-hidden="true">VERKOCHT</span><img class="los" src="img/breed-17-los.webp" alt="" width="1672" height="750" loading="lazy"></div>"""
 STAPLIJST = stappen(STAPPEN)
-ZOEKT = "".join(f'<a href="zoekopdracht.html?model={m}">{m}</a>' for m in ("Sprinter", "Master", "Crafter", "Transit", "Vito"))
-ZOEKMEE = f"""<section class="wrap meezoek"><div><h2>Zoek je een bus of een andere auto?</h2><p>Jimi zoekt met je mee in zijn netwerk. Kies een model of geef je eigen wensen door.</p></div>
-<div class="modellen">{ZOEKT}<a href="zoekopdracht.html">Iets anders</a></div></section>"""
+BUSSEN = [
+    ("Sprinter", "Mercedes-Benz", "Voor installateurs, koeriers en een werkplaats op wielen."),
+    ("Master", "Renault", "Voor verhuizers en de bouw. Veel ruimte en een lage laadvloer."),
+    ("Crafter", "Volkswagen", "Voor lange dagen op de weg. Rijdt bijna als een personenauto."),
+    ("Transit", "Ford", "Voor elk vak een maat, van compacte Custom tot grote bus."),
+    ("Vito", "Mercedes-Benz", "Voor monteurs en hoveniers in de stad. Parkeert makkelijk."),
+]
+BUSRIJEN = "".join(f'<li><a href="zoekopdracht.html?model={quote(f"{merk} {m}")}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
+BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="busbeeld"><picture><source media="(max-width:1000px)" srcset="img/bus-m.webp" width="1448" height="1040"><img src="img/bus.webp" alt="Zwarte Renault Master bestelbus in de studio van JG Mobility" width="2500" height="1040" loading="lazy"></picture>
+<div class="wrap"><h2>Een bus die met je meewerkt</h2><p class="lede">Je gereedschap altijd bij je, je bedrijfsnaam op de zijkant en ruimte voor de volgende klus. Jimi zoekt de bus die bij jouw werk past.</p><div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfsbus. Dit heb ik nodig: "), "knop lijn")}</div></div></div>
+<div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div>
+<div class="busplus"><h3>Slim voor je bedrijf</h3><dl><div><dt>Btw terugvragen</dt><dd>Koop je een btw-bus voor je bedrijf, dan kun je de btw meestal terugvragen.</dd></div><div><dt>Betalen per maand</dt><dd>Met financial lease houd je geld over voor je werk. Meestal heb je binnen 24 uur uitslag. <a href="leasen.html">Bekijk leasen</a></dd></div><div><dt>Oude bus inruilen</dt><dd>De waarde gaat direct van je volgende bus af. <a href="inruilen.html">Vraag een voorstel aan</a></dd></div></dl></div></div></section>"""
 
 INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload="none" poster="img/hero.jpg" data-hero aria-hidden="true"></video>
 <div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>Jimi regelt het.</span></h1><p>Bedrijfswagens en geselecteerde occasions in Barendrecht, met één vast aanspreekpunt.</p></div>
 <div class="deuren"><div class="deur koop"><h2>Ik zoek een auto</h2><p>Er staan er nu {len(TE_KOOP)} klaar, en Jimi zoekt graag mee.</p>{link('Bekijk het aanbod', 'aanbod.html')}</div>
 <div class="deur verkoop"><h2>Ik wil van mijn auto af</h2>{plaat('k-hero', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}<a class="stil" href="consignatie.html">Liever laten verkopen? Zo werkt consignatie</a></div></div></section>
 <section class="wrap blok"><h2>Nu te koop</h2><div class="koop2">{''.join(koopkaart(a) for a in TE_KOOP)}</div><a class="stil na" href="aanbod.html">Bekijk het hele aanbod</a></section>
-{ZOEKMEE}
+{BUS}
 <section class="navy blok" id="verkopen"><div class="wrap"><h2>Drie manieren om je auto te verkopen</h2><p class="lede">Kies wat het best bij je past. Twijfel je, dan denkt Jimi mee.</p>{kiezer()}</div></section>
 <section class="consig"><div class="wrap kop"><h2>Jij rijdt door. Wij verkopen.</h2><p class="lede">Dat is consignatie: je auto staat te koop, maar gewoon bij jou voor de deur.</p></div>{BREED}
 <div class="wrap">{STAPLIJST}{link('Meld je auto aan', 'consignatie.html#aanmelden')}</div></section>
@@ -220,7 +229,7 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <ul class="vink"><li>{icon('check')}Meestal binnen 24 uur uitslag</li><li>{icon('check')}Geen jaarcijfers nodig</li><li>{icon('check')}Geen kilometerbeperking</li><li>{icon('check')}Je wordt eigenaar van de auto</li></ul></div></section>"""
 
 AANBOD = f"""<section class="kopblok wrap"><h1>Aanbod</h1><p class="lede">{len(TE_KOOP)} auto's te koop. Bekijken en proefrijden gaat op afspraak.</p></section>
-<section class="wrap"><div class="koop2">{''.join(koopkaart(a, True) for a in TE_KOOP)}</div></section>{ZOEKMEE}
+<section class="wrap"><div class="koop2">{''.join(koopkaart(a, True) for a in TE_KOOP)}</div></section>{BUS}
 <section class="blok"><div class="wrap"><h2>Al verkocht</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>"""
 
 VRAGEN = [
