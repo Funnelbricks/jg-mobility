@@ -11,7 +11,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 font = instantiateVariableFont(TTFont("fonts/archivo.woff2"), {"wght": 800, "wdth": 62})
 glyf, cmap = font.getGlyphSet(), font.getBestCmap()
-removeOverlaps(font, [cmap[ord(c)] for c in set("JIMIREGELTHET")])
+removeOverlaps(font, [cmap[ord(c)] for c in set("JGMOBILITY")])
 glyf = font.getGlyphSet()
 
 
@@ -25,4 +25,4 @@ def contour(tekst):
     return {"d": pen.getCommands(), "box": f"{x0 - 4:.0f} {y0 - 4:.0f} {x1 - x0 + 8:.0f} {y1 - y0 + 8:.0f}"}
 
 
-Path("contour.json").write_text(json.dumps({t: contour(t) for t in ("JIMI REGELT HET", "JIMI", "REGELT HET")}), encoding="utf8")
+Path("contour.json").write_text(json.dumps({t: contour(t) for t in ("JG MOBILITY",)}), encoding="utf8")
