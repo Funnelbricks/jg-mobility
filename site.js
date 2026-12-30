@@ -229,6 +229,15 @@ if (typeof document !== 'undefined') {
     if (k.selectionStart === k.value.length) k.value = kentekenNetjes(k.value);
   }));
 
+  // Video met eigen omslag: pas laden en afspelen na een klik.
+  $$('[data-reel]').forEach((r) => {
+    const v = $('video', r), knop = $('button', r);
+    v.controls = false;
+    knop.hidden = false;
+    knop.addEventListener('click', () => { knop.hidden = true; v.controls = true; v.play().catch(() => {}); v.focus(); });
+    v.addEventListener('ended', () => { v.controls = false; v.load(); knop.hidden = false; });
+  });
+
   // Kenteken opzoeken bij de RDW (open data, geen sleutel nodig).
   const rdw = $('[data-rdw]');
   let gevonden = '';
@@ -263,6 +272,7 @@ if (typeof document !== 'undefined') {
           a && `APK tot ${a.slice(6, 8)}-${a.slice(4, 6)}-${a.slice(0, 4)}`].filter((x) => x && x !== 'n.v.t.' && x !== 'niet geregistreerd');
         zeg(gevonden, extra.join(', '));
         if (jaar) gevonden += ` uit ${jaar}`;
+        rdw.dispatchEvent(new Event('change', { bubbles: true }));
       } catch {
         if (mijn === beurt) zeg('', 'De RDW reageert nu niet. Je kunt gewoon verder, wij zoeken je auto op.');
       }
@@ -369,13 +379,15 @@ if (typeof document !== 'undefined') {
     };
     if (bon) {
       const bij = () => vulLijst(bon, antwoorden().filter(([k]) => !['Naam', 'Telefoon'].includes(k)));
+      f.addEventListener('stap', bij);
       f.addEventListener('change', bij);
       bij();
     }
-    f.addEventListener('submit', (e) => {
-      e.preventDefault();
+    f.addEventListener('input', (e) => { if (e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
+    // Meldt wat er nog leeg is binnen `deel` en zet de cursor daar. Geeft true als alles klopt.
+    const compleet = (deel) => {
       const gehad = new Set();
-      const leeg = $$('[required]', f).filter((v) => {
+      const leeg = $$('[required]', deel).filter((v) => {
         if (v.matches(':disabled') || gehad.has(v.name)) return false;
         gehad.add(v.name);
         const mis = v.type === 'radio' ? !$$('input', f).some((r) => r.name === v.name && r.checked) : !v.value.trim();
@@ -383,20 +395,71 @@ if (typeof document !== 'undefined') {
         return mis;
       });
       fout.hidden = !leeg.length;
-      if (leeg.length) {
-        fout.textContent = `Vul nog in: ${leeg.map((v) => v.dataset.label.toLowerCase()).join(', ')}.`;
-        leeg[0].focus({ preventScroll: true });
-        leeg[0].closest('fieldset').scrollIntoView({ block: 'center' });
+      if (!leeg.length) return true;
+      fout.textContent = `Vul nog in: ${leeg.map((v) => v.dataset.label.toLowerCase()).join(', ')}.`;
+      const eerste = leeg.find((v) => v.offsetParent) || leeg[0];
+      eerste.focus({ preventScroll: true });
+      eerste.closest('fieldset').scrollIntoView({ block: 'nearest' });
+      return false;
+    };
+
+    // Stap voor stap: steeds één blok in beeld. Zonder JavaScript staat alles gewoon onder elkaar.
+    const blokken = $$('[data-stap-blok]', f);
+    let bijStap = 0, verder;
+    if (blokken.length) {
+      const knoppen = blokken.map((b, i) => {
+        const li = document.createElement('li'), k = document.createElement('button');
+        k.type = 'button';
+        k.textContent = `${i + 1}. ${b.dataset.stapBlok}`;
+        k.addEventListener('click', () => naar(i));
+        li.append(k);
+        $('[data-voortgang]', f).append(li);
+        return k;
+      });
+      const naar = (n, focus = true) => {
+        bijStap = n;
+        blokken.forEach((b, i) => { b.hidden = i !== n; });
+        knoppen.forEach((k, i) => {
+          k.disabled = i > n;
+          k.className = i < n ? 'gehad' : '';
+          if (i === n) k.setAttribute('aria-current', 'step'); else k.removeAttribute('aria-current');
+        });
+        $('[data-bon]', f).hidden = n === 0;
+        fout.hidden = true;
+        f.dispatchEvent(new Event('stap'));
+        if (!focus) return;
+        blokken[n].focus({ preventScroll: true });
+        const top = f.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight / 2) f.scrollIntoView({ block: 'start' });
+      };
+      verder = () => { if (compleet(blokken[bijStap])) naar(bijStap + 1); };
+      $$('[data-verder]', f).forEach((b) => b.addEventListener('click', verder));
+      $$('[data-terug]', f).forEach((b) => b.addEventListener('click', () => naar(bijStap - 1)));
+      // Wie van een autopagina komt, heeft de auto al gekozen.
+      naar(auto ? 1 : 0, false);
+    }
+
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Enter in een eerdere stap betekent verder, niet versturen.
+      if (blokken.length && bijStap < blokken.length - 1) { verder(); return; }
+      if (!compleet(f)) return;
+      const regels = antwoorden(), tekst = berichtTekst(f.dataset.aanvraag, regels);
+      const wa = WA + encodeURIComponent(tekst);
+      const mail = `mailto:info@jgmobility.nl?subject=${encodeURIComponent('Bericht via de website')}&body=${encodeURIComponent(tekst.replace(/\n/g, '\r\n'))}`;
+      if ('direct' in f.dataset) {
+        const viaMail = e.submitter && e.submitter.dataset.via === 'mail';
+        if (viaMail) location.href = mail; else window.open(wa, '_blank', 'noopener');
+        $('[data-na]', f).textContent = `${viaMail ? 'Je mailprogramma' : 'WhatsApp'} opent met je afspraak. Druk daar op verzenden, dan bevestigt Jimi hem. Gaat er niets open? Bel +31 6 21331374.`;
         return;
       }
-      const regels = antwoorden(), tekst = berichtTekst(f.dataset.aanvraag, regels);
       vulLijst($('dl', klaar), regels);
-      $('[data-wa]', klaar).href = WA + encodeURIComponent(tekst);
-      $('[data-mail]', klaar).href = `mailto:info@jgmobility.nl?subject=${encodeURIComponent('Bericht via de website')}&body=${encodeURIComponent(tekst.replace(/\n/g, '\r\n'))}`;
+      $('[data-wa]', klaar).href = wa;
+      $('[data-mail]', klaar).href = mail;
       f.hidden = true; klaar.hidden = false;
       klaar.focus({ preventScroll: true });
       klaar.scrollIntoView({ block: 'center' });
     });
-    $('.tekst', klaar).addEventListener('click', () => { klaar.hidden = true; f.hidden = false; f.scrollIntoView({ block: 'start' }); });
+    if (klaar) $('.tekst', klaar).addEventListener('click', () => { klaar.hidden = true; f.hidden = false; f.scrollIntoView({ block: 'start' }); });
   });
 }

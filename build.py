@@ -329,13 +329,25 @@ VOORWAARDEN = lees("Algemene voorwaarden", f"""<h2>1. Wie we zijn</h2><p>JG Mobi
 <h2>12. Aansprakelijkheid</h2><p>We zijn aansprakelijk voor directe schade die door onze fout ontstaat. Tegenover zakelijke klanten zijn we niet aansprakelijk voor gevolgschade, zoals gemiste omzet. Deze beperking geldt niet bij opzet of bewuste roekeloosheid.</p>
 <h2>13. Klachten en recht</h2><p>Heb je een klacht, bel of mail Jimi. Je krijgt binnen 14 dagen een inhoudelijke reactie. Nederlands recht is van toepassing. Komen we er samen niet uit, dan beslist de bevoegde rechter.</p>""")
 
+SOCIAAL = f"""<p class="soc"><a href="https://www.instagram.com/jgmobility/" aria-label="Instagram">{icon('instagram-logo')}</a><a href="https://www.facebook.com/profile.php?id=61588831825340" aria-label="Facebook">{icon('facebook-logo')}</a><a href="https://www.tiktok.com/@jg.mobility" aria-label="TikTok">{icon('tiktok-logo')}</a></p>"""
+
 SOORT = [("bekijken", "Auto bekijken", "Met tijd voor een proefrit."), ("taxatie", "Auto laten taxeren", "Voor verkoop, inruil of consignatie."), ("leasen", "Zakelijk leasen", "Bespreek wat er kan."), ("kennismaken", "Iets anders", "Even kennismaken of overleggen.")]
-TIJD = [("Ochtend", range(20, 24)), ("Middag", range(24, 36)), ("Avond", range(36, 42))]  # in halve uren
-PLANNER = formulier("Hoi Jimi, ik wil graag een afspraak maken.", f"""<fieldset><legend>Waarvoor kom je?</legend><div class="keuzes twee">{''.join(f'<label class="keuze"><input type="radio" name="soort" value="{k}" data-label="Waarvoor" data-tekst="{t}"{" checked" if k == "bekijken" else ""}><span><b>{t}</b>{o}</span></label>' for k, t, o in SOORT)}</div></fieldset>
+def stap(n, titel, inhoud, knoppen):
+    return f'<div class="stap" data-stap-blok="{titel}" role="group" aria-label="Stap {n} van 3: {titel}" tabindex="-1">{inhoud}<div class="knoppen">{knoppen}</div></div>'
+
+
+VERDER = f'<button class="knop" type="button" data-verder>Verder{icon("arrow-right")}</button>'
+TERUG = '<button class="tekst" type="button" data-terug>Terug</button>'
+PLANNER = f"""<form class="aanvraag stapsgewijs" data-aanvraag="Hoi Jimi, ik wil graag een afspraak maken." data-direct novalidate><ol class="voortgang" data-voortgang></ol><div class="bon" data-bon hidden><dl></dl></div>
+{stap(1, "Waarvoor", f'''<fieldset><legend>Waarvoor kom je?</legend><div class="keuzes twee">{"".join(f'<label class="keuze"><input type="radio" name="soort" value="{k}" data-label="Waarvoor" data-tekst="{t}"{" checked" if k == "bekijken" else ""}><span><b>{t}</b>{o}</span></label>' for k, t, o in SOORT)}</div></fieldset>
 <fieldset data-bij="bekijken leasen"><legend>Om welke auto gaat het?</legend>{welke()}</fieldset>
-<fieldset data-bij="taxatie" hidden disabled><legend>Welke auto heb je?</legend>{kentekenveld()}</fieldset>
-<fieldset><legend>Welke dag?</legend><div class="kalender" data-kalender><p>De agenda werkt met JavaScript. Bel of app Jimi om een dag af te spreken.</p></div></fieldset>
-<fieldset><legend>Hoe laat?</legend>{''.join(f'<p class="dagdeel">{d}</p>' + chips("tijd", "Tijd", [f"{h // 2}:{h % 2 * 3}0" for h in uren], eis=True) for d, uren in TIJD)}</fieldset>{BEREIK}""", "Controleer je afspraak", "Je afspraak staat vast zodra Jimi hem heeft bevestigd.")
+<fieldset data-bij="taxatie" hidden disabled><legend>Welke auto heb je?</legend>{kentekenveld()}</fieldset>''', VERDER)}
+{stap(2, "Wanneer", f'''<div class="dagtijd"><fieldset><legend>Welke dag?</legend><div class="kalender" data-kalender><p>De agenda werkt met JavaScript. Bel of app Jimi om een dag af te spreken.</p></div></fieldset>
+<fieldset class="tijden"><legend>Hoe laat?</legend>{chips("tijd", "Tijd", [f"{u}:00" for u in range(10, 21)], eis=True)}</fieldset></div>''', VERDER + TERUG)}
+{stap(3, "Gegevens", BEREIK, f'<button class="knop" type="submit" data-via="wa">{icon("whatsapp-logo")}Verstuur via WhatsApp</button><button class="knop lijn" type="submit" data-via="mail">{icon("envelope-simple")}Per e-mail</button>' + TERUG)}
+<p class="fout" role="alert" hidden></p><p class="klein" data-na role="status">Je afspraak staat vast zodra Jimi hem heeft bevestigd.</p></form>"""
+VOLG = f"""<aside class="volg" aria-labelledby="volg"><h2 id="volg">Volg ons</h2><div class="reel" data-reel><video src="video/g63.mp4" poster="img/g63.webp" width="720" height="1280" preload="none" playsinline controls aria-label="Video: de Mercedes-AMG G63 bij JG Mobility"></video><button type="button" aria-label="Speel de video over de AMG G63 af" hidden>{icon("play-fill")}</button></div>
+<a class="knop" href="https://www.instagram.com/jgmobility/" target="_blank" rel="noopener">{icon("instagram-logo")}Volg @jgmobility</a>{SOCIAAL}</aside>"""
 CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p class="lede">Bekijken, proefrijden en taxeren gaat op afspraak. Dan staat alles klaar en heeft Jimi de tijd voor je.</p>
 <address>Arnhemseweg 10a<br>2994 LA Barendrecht</address><p class="klein">Vlak bij knooppunt Vaanplein, waar de A15 en de A29 samenkomen.</p>
 <div class="knoppen"><a class="knop" href="#afspraak">{icon('calendar-check')}Plan je afspraak</a><a class="knop lijn" href="https://www.google.com/maps/dir/?api=1&amp;destination={ADRES}" target="_blank" rel="noopener">{icon('navigation-arrow')}Start route</a></div>
@@ -343,7 +355,7 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 {extern("Arnhemseweg 10a, Barendrecht", f"https://www.google.com/maps?q={ADRES}&amp;z=15&amp;hl=nl&amp;output=embed", "Google Maps: JG Mobility, Arnhemseweg 10a in Barendrecht", "De kaart komt van Google. Google kan daarbij cookies plaatsen.", "Toon de kaart")}</section>
 <section class="direct" aria-label="Direct contact"><a href="{TEL}">{icon('phone')}<b>{TEL_TXT}</b><span data-status>Elke dag van 10:00 tot 21:00</span></a><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<b>WhatsApp</b><span>Stuur gerust foto's mee</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<b>info@jgmobility.nl</b><span>Antwoord binnen 24 uur</span></a></section>
 <section class="wrap planner blok" id="afspraak"><div><h2>Plan je afspraak</h2>{PLANNER}</div>
-<aside class="bon" data-bon><img src="img/jimi.webp" alt="Jimi Gaillard" width="902" height="946" loading="lazy"><div><h3>Je afspraak met Jimi</h3><dl></dl><p>Arnhemseweg 10a, Barendrecht</p></div></aside></section>
+{VOLG}</section>
 <section class="lease"><div class="wrap enkel"><h2>Handig om mee te nemen</h2><dl class="uitleg"><div><dt>Voor een proefrit</dt><dd>Je geldige rijbewijs.</dd></div><div><dt>Voor een taxatie of inruil</dt><dd>De auto zelf, het kentekenbewijs, de onderhoudsboekjes en alle sleutels.</dd></div></dl></div></section>
 <section class="wrap tweeluik" id="vraag"><div><h2>Alleen een vraag?</h2><p class="lede">Je krijgt binnen 24 uur antwoord. Misschien staat het al bij de <a href="veelgestelde-vragen.html">veelgestelde vragen</a>.</p></div>
 {formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam</label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer <small>mag leeg</small></label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon"></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
@@ -418,7 +430,6 @@ def autopagina(a):
 <div class="bediening"><button type="button" data-stap="-1" aria-label="Vorige foto">{icon('caret-left')}</button><span aria-live="polite">1 / {n}</span><button type="button" data-stap="1" aria-label="Volgende foto">{icon('caret-right')}</button></div><div class="mini">{mini}</div></div></dialog>"""
 
 
-SOCIAAL = f"""<p class="soc"><a href="https://www.instagram.com/jgmobility/" aria-label="Instagram">{icon('instagram-logo')}</a><a href="https://www.facebook.com/profile.php?id=61588831825340" aria-label="Facebook">{icon('facebook-logo')}</a><a href="https://www.tiktok.com/@jg.mobility" aria-label="TikTok">{icon('tiktok-logo')}</a></p>"""
 ZIJ = f"""<nav class="zij" aria-label="Direct contact"><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<span>WhatsApp</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<span>Mailen</span></a><a href="{TEL}">{icon('phone')}<span>Bellen</span></a></nav>"""
 
 
