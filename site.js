@@ -8,7 +8,13 @@ function berichtTekst(opening, regels) {
   return [opening, '', ...regels.map(([k, v]) => `${k}: ${v}`)].join('\n');
 }
 
-if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst };
+/** Zelfde regels als de planner op de live site: van morgen tot 60 dagen vooruit, niet op zondag. */
+function dagVrij(dag, vandaag) {
+  const plus = (n) => new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + n);
+  return dag >= plus(1) && dag <= plus(60) && dag.getDay() !== 0;
+}
+
+if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst, dagVrij };
 
 if (typeof document !== 'undefined') {
   const $ = (s, r = document) => r.querySelector(s);
@@ -162,35 +168,129 @@ if (typeof document !== 'undefined') {
   if (route) route.checked = true;
   const auto = $$('input[name=auto]').find((r) => r.id === 'auto-' + query.get('auto'));
   if (auto) auto.checked = true;
+  const model = $('#model');
+  if (model && query.get('model')) model.value = query.get('model').slice(0, 60);
 
-  // Eén afhandeling voor alle formulieren: controleren, samenvatten, klaarzetten voor WhatsApp.
+  // Agenda: alle maanden staan klaar, je bladert er alleen doorheen. Zo blijft je keuze staan.
+  $$('[data-kalender]').forEach((k) => {
+    const nu = new Date(), maanden = [], aantal = [];
+    const el = (naam, klas, tekst = '') => { const e = document.createElement(naam); e.className = klas; e.textContent = tekst; return e; };
+    for (let m = 0; m < 3; m++) {
+      const blok = el('div', 'maand');
+      const eerste = new Date(nu.getFullYear(), nu.getMonth() + m, 1);
+      blok.setAttribute('role', 'group');
+      blok.setAttribute('aria-label', eerste.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }));
+      let vrij = 0;
+      for (let d = new Date(eerste); d.getMonth() === eerste.getMonth(); d.setDate(d.getDate() + 1)) {
+        const label = el('label', ''), r = document.createElement('input');
+        const voluit = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        Object.assign(r, { type: 'radio', name: 'dag', value: voluit, disabled: !dagVrij(d, nu) });
+        r.required = !r.disabled;
+        r.dataset.label = 'Dag';
+        r.setAttribute('aria-label', voluit);
+        if (!r.disabled) vrij++;
+        if (d.getDate() === 1) label.style.gridColumnStart = ((d.getDay() + 6) % 7) + 1;
+        label.append(r, el('span', '', d.getDate()));
+        blok.append(label);
+      }
+      if (vrij) { maanden.push(blok); aantal.push(vrij); }
+    }
+    const kop = el('div', 'maandkop'), titel = el('b', ''), knoppen = el('div', ''), week = el('div', 'weekdagen');
+    titel.setAttribute('aria-live', 'polite');
+    week.setAttribute('aria-hidden', 'true');
+    ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].forEach((w) => week.append(el('span', '', w)));
+    let nummer = 0;
+    const pijlen = [['Vorige maand', -1, '\u2039'], ['Volgende maand', 1, '\u203a']].map(([naam, stap, teken]) => {
+      const b = el('button', '', teken);
+      b.type = 'button';
+      b.setAttribute('aria-label', naam);
+      b.addEventListener('click', () => toon(nummer + stap));
+      return b;
+    });
+    const toon = (n) => {
+      nummer = n;
+      maanden.forEach((b, i) => { b.hidden = i !== n; });
+      titel.textContent = maanden[n].getAttribute('aria-label');
+      pijlen[0].disabled = n === 0;
+      pijlen[1].disabled = n === maanden.length - 1;
+    };
+    knoppen.append(...pijlen);
+    kop.append(titel, knoppen);
+    k.replaceChildren(kop, week, ...maanden);
+    // Eind van de maand: begin bij de volgende, terugbladeren kan.
+    toon(aantal[0] < 4 ? 1 : 0);
+  });
+
+  // Vragen die alleen bij een bepaald soort afspraak horen.
+  const soorten = $$('input[name=soort]');
+  const perSoort = () => {
+    const nu = soorten.find((r) => r.checked).value;
+    $$('[data-bij]').forEach((v) => { v.hidden = v.disabled = !v.dataset.bij.split(' ').includes(nu); });
+  };
+  if (soorten.length) {
+    const vraag = soorten.find((r) => r.value === query.get('soort'));
+    if (vraag) vraag.checked = true;
+    soorten.forEach((r) => r.addEventListener('change', perSoort));
+    perSoort();
+  }
+
+  const status = $('[data-status]');
+  if (status) {
+    const uur = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam' }).format());
+    status.textContent = uur >= 10 && uur < 21 ? 'Nu bereikbaar, tot 21:00' : 'Weer bereikbaar vanaf 10:00';
+  }
+  $$('[data-kopieer]').forEach((b) => b.addEventListener('click', async () => {
+    const eerst = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.kopieer); b.textContent = 'Adres gekopieerd'; } catch { b.textContent = 'Kopiëren lukte niet'; }
+    setTimeout(() => { b.textContent = eerst; }, 2500);
+  }));
+
+  // Eén afhandeling voor alle formulieren: controleren, samenvatten, klaarzetten voor WhatsApp of e-mail.
+  const vulLijst = (dl, regels) => dl.replaceChildren(...regels.map(([k, v]) => {
+    const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v; d.append(dt, dd);
+    return d;
+  }));
   $$('[data-aanvraag]').forEach((f) => {
     const klaar = f.parentNode.querySelector('[data-klaar]'), fout = $('.fout', f);
+    const bon = $('[data-bon] dl', f.closest('section'));
+    const gekozen = (v) => (v.type === 'radio' ? v.checked : v.value.trim());
+    const antwoorden = () => {
+      const regels = $$('[data-label]', f).filter((v) => !v.matches(':disabled') && gekozen(v)).map((v) => [v.dataset.label, v.dataset.tekst || v.value.trim()]);
+      const k = regels.findIndex(([naam]) => naam === 'Kenteken');
+      if (gevonden && k >= 0) regels.splice(k + 1, 0, ['Auto', gevonden]);
+      return regels;
+    };
+    if (bon) {
+      const bij = () => vulLijst(bon, antwoorden().filter(([k]) => !['Naam', 'Telefoon'].includes(k)));
+      f.addEventListener('change', bij);
+      bij();
+    }
     f.addEventListener('submit', (e) => {
       e.preventDefault();
+      const gehad = new Set();
       const leeg = $$('[required]', f).filter((v) => {
-        const mis = !v.value.trim();
-        v.setAttribute('aria-invalid', mis);
+        if (v.matches(':disabled') || gehad.has(v.name)) return false;
+        gehad.add(v.name);
+        const mis = v.type === 'radio' ? !$$('input', f).some((r) => r.name === v.name && r.checked) : !v.value.trim();
+        if (v.type !== 'radio') v.setAttribute('aria-invalid', mis);
         return mis;
       });
       fout.hidden = !leeg.length;
       if (leeg.length) {
         fout.textContent = `Vul nog in: ${leeg.map((v) => v.dataset.label.toLowerCase()).join(', ')}.`;
-        leeg[0].focus();
+        leeg[0].focus({ preventScroll: true });
+        leeg[0].closest('fieldset').scrollIntoView({ block: 'center' });
         return;
       }
-      const regels = $$('[data-label]', f).filter((v) => (v.type === 'radio' ? v.checked : v.value.trim())).map((v) => [v.dataset.label, v.dataset.tekst || v.value.trim()]);
-      if (gevonden) regels.splice(1, 0, ['Auto', gevonden]);
-      $('dl', klaar).replaceChildren(...regels.map(([k, v]) => {
-        const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = k; dd.textContent = v; d.append(dt, dd);
-        return d;
-      }));
-      $('a', klaar).href = WA + encodeURIComponent(berichtTekst(f.dataset.aanvraag, regels));
+      const regels = antwoorden(), tekst = berichtTekst(f.dataset.aanvraag, regels);
+      vulLijst($('dl', klaar), regels);
+      $('[data-wa]', klaar).href = WA + encodeURIComponent(tekst);
+      $('[data-mail]', klaar).href = `mailto:info@jgmobility.nl?subject=${encodeURIComponent('Bericht via de website')}&body=${encodeURIComponent(tekst.replace(/\n/g, '\r\n'))}`;
       f.hidden = true; klaar.hidden = false;
       klaar.focus({ preventScroll: true });
       klaar.scrollIntoView({ block: 'center' });
     });
-    $('.tekst', klaar).addEventListener('click', () => { klaar.hidden = true; f.hidden = false; $('input', f).focus(); });
+    $('.tekst', klaar).addEventListener('click', () => { klaar.hidden = true; f.hidden = false; f.scrollIntoView({ block: 'start' }); });
   });
 }
