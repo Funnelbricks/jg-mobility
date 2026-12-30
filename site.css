@@ -158,6 +158,8 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 .jimi{display:grid;grid-template-columns:5fr 6fr;gap:clamp(32px,6vw,112px);align-items:center;padding-top:clamp(20px,3vw,40px)}
 .jimi img{width:100%;aspect-ratio:9/10;object-fit:cover;object-position:60% 40%}
 .jimi p{margin-top:20px;font-size:clamp(17px,1.3vw,20px);max-width:56ch}.jimi .knop{margin-top:32px}
+.trio{grid-template-columns:minmax(0,1fr) clamp(260px,24vw,380px) minmax(0,1fr);gap:clamp(28px,4vw,72px)}.trio h2{font-size:clamp(28px,2.7vw,44px)}.trio .vink{margin-top:0}
+@media (max-width:1000px){.trio{grid-template-columns:260px minmax(0,1fr);gap:20px 36px}.trio img{grid-area:1/1/3/2}.trio>div:first-child{align-self:end}.trio>div:last-child{align-self:start}}
 .vink{display:grid;gap:14px;margin-top:28px;font-weight:500}.vink li{display:flex;gap:12px;align-items:flex-start}.vink .i{margin-top:3px}
 .lease{background:var(--muur);padding-block:clamp(56px,7vw,110px)}.lease .wrap{display:grid;grid-template-columns:7fr 4fr;gap:40px clamp(32px,6vw,112px);align-items:end}.lease .knop{margin-top:30px}.lease .vink{margin:0}
 
@@ -286,7 +288,7 @@ body{padding-bottom:58px}
 .belbalk>div{width:100%;flex-direction:column}.belbalk a.knop{justify-content:space-between}.op-auto .duim{display:none!important}body.op-auto{padding-bottom:0}.kooplijn{padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom));gap:12px}.kooplijn img{display:none}.kooplijn .knop{padding:0 16px}
 .cookies{left:12px;right:12px;width:auto;bottom:70px;padding:20px}.op-auto .cookies{bottom:12px}.contour .breeduit{display:none}.contour .smal{display:block}.contour .smal+.smal{margin-top:10px}.contour{padding-inline:var(--pad);margin-bottom:24px}.onder nav{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;width:100%}.onder nav>*{padding:0!important}.onder nav>*::before{display:none}
 .hero-t{padding-top:96px}.deuren,.autokort,.busonder,.kiezer,.jimi,.lease .wrap,.tweeluik,.vragen,.inruil{grid-template-columns:minmax(0,1fr)}
-.verkoop{order:-1}.deur{padding:26px var(--pad)}.plaat{max-width:none}.plaatrij .knop{flex:1 1 100%}
+.trio{gap:26px}.trio img{grid-area:auto;width:min(70%,280px)}.verkoop{order:-1}.deur{padding:26px var(--pad)}.plaat{max-width:none}.plaatrij .knop{flex:1 1 100%}
 .kaart-t{flex-direction:column;gap:10px}.kaart .prijs{text-align:left}.kaart-t p{font-size:15px}.prijs span{font-size:14px}
 .busrij a{grid-template-columns:1fr auto;gap:2px 16px;padding:14px 18px}.busrij span{grid-column:1;grid-row:2}.busrij .i{grid-row:1/3;grid-column:2}
 .breed{aspect-ratio:4/3}.breed img{object-position:52% 50%}.breed .woord{top:9%}
