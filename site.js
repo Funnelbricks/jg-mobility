@@ -24,7 +24,7 @@ if (typeof document !== 'undefined') {
   const WA = 'https://wa.me/31621331374?text=';
 
   // Kop: doorzichtig bovenaan de hero, weg bij omlaag scrollen, terug bij omhoog.
-  const bar = $('.bar'), burger = $('.burger');
+  const bar = $('.bar');
   new IntersectionObserver(([e]) => bar.classList.toggle('vast', !e.isIntersecting)).observe($('#wacht'));
   let vorige = 0, wacht = false;
   addEventListener('scroll', () => {
@@ -33,20 +33,124 @@ if (typeof document !== 'undefined') {
     requestAnimationFrame(() => {
       const y = scrollY;
       if (Math.abs(y - vorige) > 6) {
-        bar.classList.toggle('weg', y > vorige && y > 140 && !bar.classList.contains('open'));
+        bar.classList.toggle('weg', y > vorige && y > 140);
         vorige = y;
       }
       wacht = false;
     });
   }, { passive: true });
-  const menu = (open) => {
-    bar.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open);
-    document.body.style.overflow = open ? 'hidden' : '';
+
+  // Vensters (menu, foto's, cookies): de browser regelt focus en Escape zelf.
+  document.addEventListener('click', (e) => {
+    const open = e.target.closest('[data-open]');
+    if (open) {
+      $$('dialog[open]').forEach((d) => d.close());
+      $('#' + open.dataset.open).showModal();
+      return;
+    }
+    if (e.target.closest('[data-dicht]')) { e.target.closest('dialog').close(); return; }
+    if (e.target.matches('dialog')) {
+      const r = e.target.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close();
+    }
+  });
+
+  // Cookiekeuze: kaart en calculator laden pas na toestemming, en verdwijnen als je die intrekt.
+  const JAAR = 365 * 864e5;
+  const leesKeuze = () => {
+    try {
+      const k = JSON.parse(localStorage.getItem('jg-cookies'));
+      return k && k.v === 1 && Date.now() - k.op < JAAR ? k : null;
+    } catch { return null; }
   };
-  burger.addEventListener('click', () => menu(!bar.classList.contains('open')));
-  $('#menu').addEventListener('click', (e) => e.target.closest('a') && menu(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { menu(false); burger.focus(); } });
+  const vakken = $$('[data-extern]').map((vak) => [vak, vak.firstElementChild]);
+  const pasToe = (extern) => {
+    vakken.forEach(([vak, uitleg]) => {
+      if (!extern) { vak.replaceChildren(uitleg); return; }
+      if ($('iframe', vak)) return;
+      const f = document.createElement('iframe');
+      Object.assign(f, { src: vak.dataset.extern, title: vak.dataset.titel, loading: 'lazy', referrerPolicy: 'no-referrer-when-downgrade', allowFullscreen: true });
+      vak.replaceChildren(f);
+    });
+    $('[data-externe-inhoud]').checked = extern;
+  };
+  const kies = (extern) => {
+    try { localStorage.setItem('jg-cookies', JSON.stringify({ v: 1, op: Date.now(), extern })); } catch { /* prive-venster: keuze geldt voor deze pagina */ }
+    pasToe(extern);
+    $('[data-cookies]').hidden = true;
+    $('#cookiekeuze').close();
+  };
+  const eerder = leesKeuze();
+  pasToe(Boolean(eerder && eerder.extern));
+  $('[data-cookies]').hidden = Boolean(eerder);
+  $$('[data-keuze]').forEach((b) => b.addEventListener('click', () => kies(b.dataset.keuze === 'eigen' ? $('[data-externe-inhoud]').checked : b.dataset.keuze === 'alles')));
+  $$('[data-sta-toe]').forEach((b) => b.addEventListener('click', () => kies(true)));
+
+  const contour = $('[data-contour]');
+  $('.voet').addEventListener('pointermove', (e) => {
+    const r = contour.getBoundingClientRect();
+    contour.style.setProperty('--x', `${e.clientX - r.left}px`);
+    contour.style.setProperty('--y', `${e.clientY - r.top}px`);
+  }, { passive: true });
+
+  // Autopagina: acht foto's rondom. Slepen, pijltjes of knoppen draaien de auto.
+  const podium = $('[data-podium]');
+  if (podium) {
+    const draai = $('[data-draai]', podium), standen = $$('.stand', draai);
+    let nu = 0, zelf = false;
+    const toon = (n) => {
+      nu = (n + standen.length) % standen.length;
+      standen.forEach((s, i) => s.classList.toggle('nu', i === nu));
+    };
+    const klaar = Promise.all($$('img[data-src]', draai).map((img) => { img.src = img.dataset.src; return img.decode().catch(() => {}); }));
+    const bedien = (n) => { zelf = true; podium.classList.remove('draait'); toon(n); };
+    let start = null;
+    draai.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      start = { x: e.clientX, n: nu };
+      draai.setPointerCapture(e.pointerId);
+    });
+    draai.addEventListener('pointermove', (e) => {
+      if (start) { const stap = Math.round((start.x - e.clientX) / Math.max(40, draai.clientWidth / 14)); if (stap || zelf) bedien(start.n + stap); }
+    });
+    ['pointerup', 'pointercancel'].forEach((t) => draai.addEventListener(t, () => { start = null; }));
+    draai.addEventListener('keydown', (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); bedien(nu + d); }
+    });
+    $$('[data-draai-stap]', draai).forEach((b) => b.addEventListener('click', () => bedien(nu + Number(b.dataset.draaiStap))));
+    if (!rustig) {
+      // Binnenkomst: een rondje dat uitloopt, daarna schuift de naam achter de auto.
+      klaar.then(() => {
+        if (zelf) return;
+        podium.classList.add('draait');
+        const stap = (n) => {
+          if (zelf) return;
+          toon(n);
+          if (n < standen.length) setTimeout(stap, 170 + n * 30, n + 1); else podium.classList.remove('draait');
+        };
+        stap(1);
+      });
+      $$('[data-tel]', podium).forEach((b) => {
+        const eind = Number(b.dataset.tel), cijfers = b.dataset.tel.includes('.') ? 1 : 0, t0 = performance.now() + 500;
+        const tel = (t) => {
+          const p = Math.min(1, Math.max(0, (t - t0) / 1400));
+          b.textContent = (eind * (1 - (1 - p) ** 4)).toFixed(cijfers).replace('.', ',');
+          if (p < 1) requestAnimationFrame(tel);
+        };
+        requestAnimationFrame(tel);
+      });
+    }
+    // Vaste balk met prijs en proefrit: tussen het podium en de footer.
+    const lijn = $('[data-kooplijn]'), zicht = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => zicht.set(e.target, e.isIntersecting));
+      const aan = ![...zicht.values()].some(Boolean);
+      lijn.classList.toggle('zichtbaar', aan);
+      lijn.inert = !aan;
+    });
+    [podium, $('.voet')].forEach((el) => io.observe(el));
+  }
 
   // Hero-video: telefoon krijgt het staande bestand, en wie rust wil krijgt alleen het beeld.
   const video = $('[data-hero]');
@@ -116,6 +220,8 @@ if (typeof document !== 'undefined') {
     [...spoor.children].forEach((li) => io.observe(li));
     $$('[data-stap]', g).forEach((b) => b.addEventListener('click', () => toon(nu + Number(b.dataset.stap))));
     mini.forEach((m, i) => m.addEventListener('click', () => toon(i)));
+    $$('[data-foto]').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(() => spoor.scrollTo({ left: Number(b.dataset.foto) * spoor.clientWidth, behavior: 'instant' }))));
+    g.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); toon(nu + d); } });
   });
 
   $$('[data-kenteken]').forEach((k) => k.addEventListener('input', () => {
@@ -234,10 +340,10 @@ if (typeof document !== 'undefined') {
     perSoort();
   }
 
-  const status = $('[data-status]');
-  if (status) {
+  const statussen = $$('[data-status]');
+  if (statussen.length) {
     const uur = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam' }).format());
-    status.textContent = uur >= 10 && uur < 21 ? 'Nu bereikbaar, tot 21:00' : 'Weer bereikbaar vanaf 10:00';
+    statussen.forEach((s) => { s.textContent = uur >= 10 && uur < 21 ? 'Nu bereikbaar, tot 21:00' : 'Weer bereikbaar vanaf 10:00'; });
   }
   $$('[data-kopieer]').forEach((b) => b.addEventListener('click', async () => {
     const eerst = b.textContent;
