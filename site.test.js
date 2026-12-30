@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const { kentekenNetjes, berichtTekst, dagVrij, autoPast, telefoonCompleet } = require('./site.js');
+const { kentekenNetjes, berichtTekst, dagVrij, autoPast, telefoonCompleet, emailGoed } = require('./site.js');
 test('kenteken krijgt streepjes op de juiste plek', () => {
   for (const [i, u] of [['z624hp', 'Z-624-HP'], ['HL-574-V', 'HL-574-V'], ['12abcd', '12-AB-CD'], ['1kbb00', '1-KBB-00'], ['gb001b', 'GB-001-B'], ['', ''], ['ab', 'AB']]) assert.equal(kentekenNetjes(i), u);
 });
@@ -15,4 +15,7 @@ test('autofilter combineert merk en maximum, en leeg telt niet mee', () => {
 });
 test('telefoonnummer moet compleet zijn', () => {
   assert.deepEqual(['0612345678', '+31 6 12345678', '010-1234567', '', '06', 'geen nummer'].map(telefoonCompleet), [true, true, true, false, false, false]);
+});
+test('e-mailadres heeft een apenstaart en een punt', () => {
+  assert.deepEqual(['a@b.nl', ' jan.de.wit@bedrijf.com ', 'a@b', 'a b@c.nl', 'geen'].map(emailGoed), [true, true, false, false, false]);
 });

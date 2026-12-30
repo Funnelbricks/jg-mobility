@@ -114,9 +114,9 @@ def welke():
     filters = (keuze("merk", "Merk", waarden("merk")) + keuze("prijs", "Prijs tot", grenzen("prijs", (5000, 7500, 10000, 15000, 20000, 30000, 50000), "€ "), " data-tot")
                + keuze("km", "Kilometers tot", grenzen("km", (50000, 100000, 150000, 200000), na=" km"), " data-tot")
                + keuze("brandstof", "Brandstof", waarden("brandstof")) + keuze("bak", "Schakeling", waarden("bak")))
-    autos = "".join(f'''<label class="keuze" data-merk="{a["merk"]}" data-prijs="{a["prijs"]}" data-km="{a["km"]}" data-brandstof="{a["brandstof"]}" data-bak="{a["bak"]}"><input type="radio" name="auto" id="auto-{a["id"]}" value="{a["merk"]} {a["naam"]}" data-label="Interesse in"><span><img src="img/auto/{a["id"]}-00-s.webp" alt="" width="240" height="180" loading="lazy"><span><b>{a["merk"]} {a["naam"]}</b>€ {getal(a["prijs"])}, {a["jaar"]}, {getal(a["km"])} km</span></span></label>''' for a in TE_KOOP)
-    return f'''<div data-autofilter><div class="filters" hidden>{filters}</div><p class="gevonden" role="status" hidden></p><button class="tekst" type="button" data-wis hidden>Wis filters</button>
-<div class="keuzes autokies">{autos}<label class="keuze"><input type="radio" name="auto" value="Weet ik nog niet" data-label="Interesse in" checked><span><span><b>Weet ik nog niet</b>Jimi denkt met je mee.</span></span></label></div></div>'''
+    autos = "".join(f'''<label class="autorij" data-merk="{a["merk"]}" data-prijs="{a["prijs"]}" data-km="{a["km"]}" data-brandstof="{a["brandstof"]}" data-bak="{a["bak"]}"><input type="radio" name="auto" id="auto-{a["id"]}" value="{a["merk"]} {a["naam"]}" data-label="Interesse in"><img src="img/auto/{a["id"]}.webp" alt="" width="1200" height="900" loading="lazy"><span class="autonaam"><b>{a["merk"]} {a["naam"]}</b>{a["jaar"]}, {getal(a["km"])} km, {a["brandstof"].lower()}, {a["bak"].lower()}</span><span class="autoprijs"><b>€ {getal(a["prijs"])}</b></span></label>''' for a in sorted(TE_KOOP, key=lambda a: a["prijs"]))
+    return f'''<div class="autokies" data-autofilter><div class="filters" hidden>{filters}</div><div class="telling"><p role="status" hidden></p><button class="tekst" type="button" data-wis hidden>Wis filters</button></div>
+{autos}<button class="tekst meer" type="button" data-meer hidden></button><label class="autorij"><input type="radio" name="auto" value="Weet ik nog niet" data-label="Interesse in" checked><span class="autonaam"><b>Weet ik nog niet</b>Jimi denkt met je mee.</span></label></div>'''
 
 
 def kentekenveld():
@@ -126,14 +126,15 @@ def kentekenveld():
 
 BEREIK = """<fieldset><legend>Hoe bereiken we je?</legend><div class="velden">
 <div><label for="naam">Naam <small>verplicht</small></label><input id="naam" name="naam" autocomplete="name" data-label="Naam" required></div>
-<div><label for="tel">Telefoonnummer <small>verplicht</small></label><input id="tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>"""
+<div><label for="tel">Telefoonnummer <small>verplicht</small></label><input id="tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div>
+<div class="vol"><label for="email">E-mailadres <small>mag leeg</small></label><input id="email" name="email" type="email" autocomplete="email" data-label="E-mail"></div></div></fieldset>"""
 
 
 def formulier(opening, velden, knop, noot):
     """Elk formulier: velden, dan een controlescherm, dan versturen via WhatsApp of e-mail."""
     return f"""<div><form class="aanvraag" data-aanvraag="{opening}" novalidate>{velden}
 <p class="fout" role="alert" hidden></p><button class="knop" type="submit">{knop}{icon('arrow-right')}</button><p class="klein">{noot}</p></form>
-<div class="klaar" data-klaar tabindex="-1" hidden><h3>Klopt dit?</h3><p>Er is nog niets verstuurd. Kies hoe je het naar Jimi stuurt.</p><dl></dl><div class="knoppen"><a class="knop" data-wa target="_blank" rel="noopener">{icon('whatsapp-logo')}Verstuur via WhatsApp</a><a class="knop lijn" data-mail>{icon('envelope-simple')}Verstuur per e-mail</a></div><button type="button" class="tekst">Nog iets aanpassen</button></div></div>"""
+<div class="klaar" data-klaar tabindex="-1" hidden><h3>Klopt dit?</h3><p>Er is nog niets verstuurd. Kies hoe je het naar Jimi stuurt.</p><dl></dl><div class="knoppen"><a class="knop" data-wa target="_blank" rel="noopener">{icon('whatsapp-logo')}Verstuur via WhatsApp</a><a class="knop lijn" data-mail>{icon('envelope-simple')}Verstuur per e-mail</a></div><div class="fotodeel" data-deel hidden><h4>Je foto's</h4><p></p><button class="knop" type="button">{icon("images")}<span></span></button></div><button type="button" class="tekst" data-aanpassen>Nog iets aanpassen</button></div></div>"""
 
 
 def vragen(lijst):
@@ -177,6 +178,12 @@ def kiezer():
     return f'<div class="kiezer" data-tabs><div class="kies" role="tablist" aria-label="Manieren om je auto te verkopen">{tabs}</div><div class="panelen">{panelen}</div></div>'
 
 
+FOTOS = f"""<fieldset data-fotos><legend>Foto's van je auto <small>mag leeg</small></legend>
+<p>Hoe completer het plaatje, hoe beter Jimi je auto kan inschatten. Denk aan:</p><ul class="fototips">{"".join(f"<li>{icon('check')}{t}</li>" for t in ("Voorkant en achterkant", "Beide zijkanten", "Interieur", "Kilometerstand", "Velgen en banden", "Schade of krassen", "Onderhoudsboekje"))}</ul>
+<div class="fotovak">{icon("camera")}<label for="fotos"><b>Kies foto's of sleep ze hierheen</b>Selecteer ze in één keer, tot 30 foto's</label><input id="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+<p class="fotostand" role="status"></p><ul class="fotolijst"></ul></fieldset>"""
+
+
 def aanvraag(route="verkopen"):
     """Eén formulier voor taxatie, inruil en consignatie. Bij inruil kies je meteen de nieuwe auto."""
     if route == "inruilen":
@@ -188,8 +195,8 @@ def aanvraag(route="verkopen"):
 <fieldset><legend>Vertel ons iets meer</legend><div class="velden">
 <div><label for="km">Kilometerstand</label><input id="km" name="km" inputmode="numeric" data-label="Kilometerstand" placeholder="bijv. 145.000" required></div>
 <div><label for="wens">Bedrag in gedachten <small>mag leeg</small></label><input id="wens" name="wens" inputmode="numeric" data-label="In gedachten" placeholder="bijv. 8.500"></div>
-<div class="vol"><label for="staat">Bijzonderheden <small>mag leeg</small></label><textarea id="staat" name="staat" rows="3" data-label="Bijzonderheden" placeholder="Opties, onderhoud, schade"></textarea></div></div></fieldset>{BEREIK}"""
-    return formulier("Hoi Jimi, ik wil graag mijn auto aanbieden.", velden, "Controleer je aanvraag", "Je stuurt je aanvraag via WhatsApp of e-mail. Daar kun je meteen foto's toevoegen.")
+<div class="vol"><label for="staat">Bijzonderheden <small>mag leeg</small></label><textarea id="staat" name="staat" rows="3" data-label="Bijzonderheden" placeholder="Opties, onderhoud, schade"></textarea></div></div></fieldset>{FOTOS}{BEREIK}"""
+    return formulier("Hoi Jimi, ik wil graag mijn auto aanbieden.", velden, "Controleer je aanvraag", "Je stuurt je aanvraag daarna via WhatsApp of e-mail.")
 
 
 # Letterlijk overgenomen van Google (30-12-2026). Maand in plaats van "3 weken geleden", want dat veroudert.
@@ -328,7 +335,7 @@ MAIL = '<a href="mailto:info@jgmobility.nl">info@jgmobility.nl</a>'
 INSTEL = '<button class="knop" type="button" data-open="cookiekeuze">Cookie-instellingen</button>'
 PRIVACY = lees("Privacyverklaring", f"""<h2>Wie is verantwoordelijk?</h2><p>JG Mobility, Arnhemseweg 10a, 2994 LA Barendrecht. KvK 42042275. Vragen over je gegevens stel je via {MAIL} of <a href="{TEL}">{TEL_TXT}</a>.</p>
 <h2>Welke gegevens krijgen we?</h2><p>Alleen wat je zelf geeft. Een formulier op deze site zet je antwoorden klaar in een bericht. Pas als jij dat via WhatsApp of e-mail verstuurt, komt het bij ons binnen.</p>
-<ul><li>Bij een afspraak: je naam, telefoonnummer, gekozen dag en tijd, en om welke auto het gaat.</li><li>Bij een taxatie, inruil of consignatie: je naam, telefoonnummer, kenteken, kilometerstand en wat je over de auto vertelt.</li><li>Bij een zoekopdracht of vraag: je naam, telefoonnummer en je wensen of vraag.</li></ul>
+<ul><li>Bij een afspraak: je naam, telefoonnummer, eventueel je e-mailadres, gekozen dag en tijd, en om welke auto het gaat.</li><li>Bij een taxatie, inruil of consignatie: je naam, telefoonnummer, eventueel je e-mailadres, kenteken, kilometerstand, wat je over de auto vertelt en de foto's die je meestuurt.</li><li>Bij een zoekopdracht of vraag: je naam, telefoonnummer, eventueel je e-mailadres en je wensen of vraag.</li></ul>
 <p>We gebruiken dit om je te antwoorden, de afspraak te plannen of een voorstel te doen.</p>
 <h2>Welke andere partijen zijn betrokken?</h2><ul><li>RDW: vul je een kenteken in, dan vraagt je browser de openbare voertuiggegevens op bij de RDW.</li><li>WhatsApp: verstuur je je bericht via WhatsApp, dan gelden ook de voorwaarden van WhatsApp.</li><li>Google Maps en In Lease Auto's: alleen als je hun kaart of calculator laat laden. Zij ontvangen dan je IP-adres en browsergegevens, en wat je zelf in de calculator invult.</li></ul>
 <p>We verkopen je gegevens niet en gebruiken ze niet voor advertenties. Hoe het met cookies zit, lees je op de pagina <a href="cookies.html">Cookies</a>.</p>
@@ -389,11 +396,11 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 <p class="routes"><a href="https://waze.com/ul?q={ADRES}&amp;navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://maps.apple.com/?daddr={ADRES}" target="_blank" rel="noopener">Apple Kaarten</a><button type="button" data-kopieer="Arnhemseweg 10a, 2994 LA Barendrecht">Kopieer adres</button></p></div>
 {extern("Arnhemseweg 10a, Barendrecht", f"https://www.google.com/maps?q={ADRES}&amp;z=15&amp;hl=nl&amp;output=embed", "Google Maps: JG Mobility, Arnhemseweg 10a in Barendrecht", "De kaart komt van Google. Google kan daarbij cookies plaatsen.", "Toon de kaart")}</section>
 <section class="direct" aria-label="Direct contact"><a href="{TEL}">{icon('phone')}<b>{TEL_TXT}</b><span data-status>Elke dag van 10:00 tot 21:00</span></a><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<b>WhatsApp</b><span>Stuur gerust foto's mee</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<b>info@jgmobility.nl</b><span>Antwoord binnen 24 uur</span></a></section>
-<section class="wrap planner blok" id="afspraak"><div><h2>Plan je afspraak</h2>{PLANNER}</div>
+<section class="wrap planner blok" id="afspraak"><h2>Plan je afspraak</h2>{PLANNER}
 {VOLG}</section>
 <section class="lease"><div class="wrap enkel"><h2>Handig om mee te nemen</h2><dl class="uitleg"><div><dt>Voor een proefrit</dt><dd>Je geldige rijbewijs.</dd></div><div><dt>Voor een taxatie of inruil</dt><dd>De auto zelf, het kentekenbewijs, de onderhoudsboekjes en alle sleutels.</dd></div></dl></div></section>
 <section class="wrap tweeluik" id="vraag"><div><h2>Alleen een vraag?</h2><p class="lede">Je krijgt binnen 24 uur antwoord. Misschien staat het al bij de <a href="veelgestelde-vragen.html">veelgestelde vragen</a>.</p></div>
-{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam <small>verplicht</small></label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer <small>verplicht</small></label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
+{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam <small>verplicht</small></label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer <small>verplicht</small></label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div><div class="vol"><label for="v-email">E-mailadres <small>mag leeg</small></label><input id="v-email" name="email" type="email" autocomplete="email" data-label="E-mail"></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
 
 # Gegevens per auto: RDW-register (december 2026). Sprint en topsnelheid: fabrieksopgave via AutoWeek (Fiat) en Autowereld (Seat).
 # De omschrijving van de Fiat op de live site hoort bij een andere (elektrische) uitvoering en is hier niet gebruikt.
