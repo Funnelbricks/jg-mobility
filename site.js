@@ -196,21 +196,67 @@ if (typeof document !== 'undefined') {
   });
 
   $$('[data-galerij]').forEach((g) => {
-    const spoor = $('.spoor', g), mini = $$('.mini button', g), teller = $('.bediening span', g);
+    const spoor = $('.spoor', g), fotos = [...spoor.children], mini = $$('.mini button', g), teller = $('.bediening span', g), venster = g.closest('dialog');
     let nu = 0;
-    const toon = (i) => spoor.scrollTo({ left: ((i + mini.length) % mini.length) * spoor.clientWidth, behavior: rustig ? 'instant' : 'smooth' });
+    const plek = (i) => fotos[i].offsetLeft - fotos[0].offsetLeft;
+    const toon = (i) => spoor.scrollTo({ left: plek((i + fotos.length) % fotos.length), behavior: rustig ? 'instant' : 'smooth' });
     const zet = (i) => {
       nu = i;
-      teller.textContent = `${i + 1} / ${mini.length}`;
+      teller.textContent = `${i + 1} / ${fotos.length}`;
       mini.forEach((m, k) => (k === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
-      mini[i].parentNode.scrollTo({ left: mini[i].offsetLeft - 150, behavior: rustig ? 'instant' : 'smooth' });
+      if (mini.length) mini[i].parentNode.scrollTo({ left: mini[i].offsetLeft - 150, behavior: rustig ? 'instant' : 'smooth' });
     };
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && zet([...spoor.children].indexOf(e.target))), { root: spoor, threshold: 0.6 });
-    [...spoor.children].forEach((li) => io.observe(li));
+    // Op een breed scherm komt de laatste foto nooit helemaal links, dus telt het einde van de balk als de laatste.
+    const lees = () => {
+      const x = spoor.scrollLeft, eind = x >= spoor.scrollWidth - spoor.clientWidth - 2;
+      const i = eind ? fotos.length - 1 : fotos.reduce((b, _, k) => (Math.abs(plek(k) - x) < Math.abs(plek(b) - x) ? k : b), 0);
+      if (i !== nu) zet(i);
+    };
+    zet(0);
+    spoor.addEventListener('scroll', lees, { passive: true });
     $$('[data-stap]', g).forEach((b) => b.addEventListener('click', () => toon(nu + Number(b.dataset.stap))));
     mini.forEach((m, i) => m.addEventListener('click', () => toon(i)));
-    $$('[data-foto]').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(() => spoor.scrollTo({ left: Number(b.dataset.foto) * spoor.clientWidth, behavior: 'instant' }))));
-    g.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); toon(nu + d); } });
+    (venster || g).addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); toon(nu + d); } });
+    if (!venster) return;
+
+    // Groot venster: scrollen bladert, klikken of de knop zoomt in, slepen schuift de vergrote foto.
+    $$('[data-foto]').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(() => {
+      spoor.scrollTo({ left: Number(b.dataset.foto) * spoor.clientWidth, behavior: 'instant' });
+      lees();
+    })));
+    const knop = $('[data-zoom]', g);
+    const zoom = (aan, x = 0.5, y = 0.5) => {
+      fotos.forEach((li, i) => li.classList.toggle('zoom', aan && i === nu));
+      knop.setAttribute('aria-pressed', aan);
+      knop.setAttribute('aria-label', aan ? 'Uitzoomen' : 'Inzoomen');
+      const li = fotos[nu];
+      if (aan) li.scrollTo({ left: x * li.scrollWidth - li.clientWidth / 2, top: y * li.scrollHeight - li.clientHeight / 2, behavior: 'instant' });
+    };
+    const groot = () => fotos[nu].classList.contains('zoom');
+    let gesleept = false, wacht = 0;
+    knop.addEventListener('click', () => zoom(!groot()));
+    venster.addEventListener('close', () => zoom(false));
+    spoor.addEventListener('scroll', () => { if ($('.zoom', spoor) && !groot()) zoom(false); }, { passive: true });
+    spoor.addEventListener('dragstart', (e) => e.preventDefault());
+    spoor.addEventListener('pointerdown', () => { gesleept = false; });
+    spoor.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !(e.buttons & 1) || !groot()) return;
+      if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) gesleept = true;
+      fotos[nu].scrollBy({ left: -e.movementX, top: -e.movementY, behavior: 'instant' });
+    });
+    spoor.addEventListener('click', (e) => {
+      if (gesleept) return;
+      const r = fotos[nu].getBoundingClientRect();
+      zoom(!groot(), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    });
+    spoor.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) { e.preventDefault(); if (groot() !== e.deltaY < 0) zoom(e.deltaY < 0); return; }
+      if (groot() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (e.timeStamp < wacht) return;
+      wacht = e.timeStamp + 450;
+      toon(Math.min(fotos.length - 1, Math.max(0, nu + Math.sign(e.deltaY))));
+    }, { passive: false });
   });
 
   $$('[data-kenteken]').forEach((k) => k.addEventListener('input', () => {

@@ -54,8 +54,11 @@ def wa(tekst):
 
 
 def toneel(a, eager=False):
+    """Foto, daarop het woord, daarop dezelfde auto uitgesneden: het woord staat achter de auto."""
     lui = "" if eager else ' loading="lazy"'
-    return f'<div class="toneel"><img src="img/auto/{a["id"]}.webp" alt="{a["merk"]} {a["naam"]} uit {a["jaar"]}" width="1200" height="900"{lui}></div>'
+    return f"""<div class="toneel"><img src="img/auto/{a['id']}.webp" alt="{a['merk']} {a['naam']} uit {a['jaar']}" width="1200" height="900"{lui}>
+<span class="woord" style="--g:{a['cqw']}cqw" aria-hidden="true">{a['woord']}</span>
+<img class="los" src="img/auto/{a['id']}-los.webp" alt="" width="1200" height="900"{lui}></div>"""
 
 
 def koopkaart(a, eager=False):
@@ -219,8 +222,7 @@ BUSSEN = [
     ("Vito", "Mercedes-Benz", "Voor monteurs en hoveniers in de stad. Parkeert makkelijk."),
 ]
 BUSRIJEN = "".join(f'<li><a href="zoekopdracht.html?model={quote(f"{merk} {m}")}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
-BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="busbeeld"><picture><source media="(max-width:1000px)" srcset="img/bus-m.webp" width="1448" height="1040"><img src="img/bus.webp" alt="Zwarte Renault Master bestelbus in de studio van JG Mobility" width="2500" height="1040" loading="lazy"></picture>
-<div class="wrap"><h2>Een bus die met je meewerkt</h2><p class="lede">Je gereedschap altijd bij je, je bedrijfsnaam op de zijkant en ruimte voor de volgende klus. Jimi zoekt de bus die bij jouw werk past.</p><div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfsbus. Dit heb ik nodig: "), "knop lijn")}</div></div></div>
+BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy buskop"><div class="wrap"><h2>Een bus die met je meewerkt</h2><div><p class="lede">Je gereedschap altijd bij je, je bedrijfsnaam op de zijkant en ruimte voor de volgende klus. Jimi zoekt de bus die bij jouw werk past.</p><div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfsbus. Dit heb ik nodig: "), "knop lijn")}</div></div></div></div>
 <div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div>
 <div class="busplus"><h3>Slim voor je bedrijf</h3><dl><div><dt>Btw terugvragen</dt><dd>Koop je een btw-bus voor je bedrijf, dan kun je de btw meestal terugvragen.</dd></div><div><dt>Betalen per maand</dt><dd>Met financial lease houd je geld over voor je werk. Meestal heb je binnen 24 uur uitslag. <a href="leasen.html">Bekijk leasen</a></dd></div><div><dt>Oude bus inruilen</dt><dd>De waarde gaat direct van je volgende bus af. <a href="inruilen.html">Vraag een voorstel aan</a></dd></div></dl></div></div></section>"""
 
@@ -425,6 +427,9 @@ def autopagina(a):
     afspraak = f"contact.html?auto={i}#afspraak"
     alt = lambda k: f"{volledig}, foto {k + 1} van {n}"
     fotos = "".join(f'<li><img src="img/auto/{i}-{k:02}.webp" alt="{alt(k)}" width="1400" height="1050" loading="lazy"></li>' for k in range(n))
+    balk = "".join(f'<li><button type="button" data-open="fotos" data-foto="{k}" aria-label="Vergroot foto {k + 1} van {n}"><img src="img/auto/{i}-{k:02}.webp" alt="{alt(k)}" width="1400" height="1050" {'loading="lazy"' if k else 'fetchpriority="high"'}></button></li>' for k in range(n))
+    bladeren = lambda extra="": f'<div class="bediening">{extra}<button type="button" data-stap="-1" aria-label="Vorige foto">{icon("caret-left")}</button><span aria-live="polite">1 / {n}</span><button type="button" data-stap="1" aria-label="Volgende foto">{icon("caret-right")}</button></div>'
+    zoomknop = f'<button type="button" data-zoom aria-pressed="false" aria-label="Inzoomen">{icon("magnifying-glass-plus")}</button>'
     mini = "".join(f'<button type="button" aria-label="Toon foto {k + 1}"><img src="img/auto/{i}-{k:02}-s.webp" alt="" width="240" height="180" loading="lazy"></button>' for k in range(n))
     mozaiek = "".join(f'<button type="button" data-open="fotos" data-foto="{k}" aria-label="Open foto {k + 1} groot"><img src="img/auto/{i}-{k:02}.webp" alt="" width="1400" height="1050" loading="lazy"></button>' for k in MOZAIEK[i])
     specs = '<div class="specs">' + "".join("<dl>" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in kolom) + "</dl>" for kolom in d["specs"]) + f'</div><p class="klein">Gegevens uit het register van de RDW voor kenteken {d["kenteken"]}. Sprint en topsnelheid zijn fabrieksopgaven.</p>'
@@ -432,7 +437,7 @@ def autopagina(a):
     opties = '<div class="opties">' + "".join(f"<div><h4>{t}</h4><ul>" + "".join(f"<li>{icon('check')}{o}</li>" for o in l) + "</ul></div>" for t, l in d["opties"]) + "</div>"
     financieren = f'<div class="financ"><p class="bedrag"><b>€ {lease(a["prijs"])}</b> per maand</p><p>Zakelijke lease over 72 maanden, zonder aanbetaling en met een slottermijn van € {getal(round(a["prijs"] * .15))}. Dit is een indicatie. In de meeste gevallen heb je binnen 24 uur uitslag.</p><div class="knoppen">{link("Reken zelf verder", "leasen.html")}{link("Bespreek het met Jimi", "contact.html?soort=leasen&amp;auto=" + str(i) + "#afspraak", "knop lijn")}</div></div>'
     ander = next(b for b in TE_KOOP if b["id"] != i)
-    return f"""<section class="podium" data-podium><img class="podiumfoto" src="img/auto/{i}-d0.webp" alt="{volledig} in de studio" width="2028" height="1000" fetchpriority="high">
+    return f"""<section class="podium" data-podium><div class="galerij" data-galerij><ul class="spoor">{balk}</ul>{bladeren()}</div>
 <div class="dash"><div class="dash-naam"><h1>{volledig}</h1><p>{a['jaar']}, {getal(a['km'])} km, {a['bak'].lower()}</p></div>
 <div class="meters">{meter(d['pk'], 200, 'pk')}{meter(d['sprint'], 20, 'sec 0-100')}{meter(d['top'], 240, 'km/u')}</div>
 <div class="tegels"><p><span>Verkoopprijs</span><b>€ {getal(a['prijs'])}</b></p><p><span>Lease per maand</span><b>€ {lease(a['prijs'])}</b></p></div>{link('Plan een proefrit', afspraak, 'knop wit')}</div></section>
@@ -445,7 +450,7 @@ def autopagina(a):
 <section class="wrap blok"><h2>Ook te koop</h2><div class="koop2">{koopkaart(ander)}<a class="tegel" href="zoekopdracht.html"><h3>Toch iets anders in gedachten?</h3><p>Vertel Jimi wat je zoekt, dan kijkt hij mee in zijn netwerk.</p><span class="knop wit">Laat Jimi meezoeken{icon('arrow-right')}</span></a></div></section>
 <div class="kooplijn" data-kooplijn inert><img src="img/auto/{i}-00-s.webp" alt="" width="240" height="180"><p><b>{volledig}</b><span>€ {getal(a['prijs'])}</span></p>{link('Plan een proefrit', afspraak, 'knop wit')}</div>
 <dialog class="fotodialoog" id="fotos" aria-label="Alle foto's van de {volledig}"><button class="dicht" type="button" data-dicht aria-label="Sluit foto's">{icon('x')}</button><div class="galerij" data-galerij><ul class="spoor" tabindex="0">{fotos}</ul>
-<div class="bediening"><button type="button" data-stap="-1" aria-label="Vorige foto">{icon('caret-left')}</button><span aria-live="polite">1 / {n}</span><button type="button" data-stap="1" aria-label="Volgende foto">{icon('caret-right')}</button></div><div class="mini">{mini}</div></div></dialog>"""
+{bladeren(zoomknop)}<div class="mini">{mini}</div></div></dialog>"""
 
 
 ZIJ = f"""<nav class="zij" aria-label="Direct contact"><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<span>WhatsApp</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<span>Mailen</span></a><a href="{TEL}">{icon('phone')}<span>Bellen</span></a></nav>"""

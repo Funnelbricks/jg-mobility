@@ -7,7 +7,7 @@ Los voorproefje, de live site (jgmobility.nl) is niet aangepast.
 - `data.json` is een momentopname van de voorraad op 29-12-2026, geen koppeling met het dashboard.
 - Formulieren zetten een bericht klaar voor WhatsApp of e-mail; er wordt niets naar een server gestuurd.
 - De afspraakagenda volgt de regels van de live planner (morgen tot 60 dagen vooruit, niet op zondag) maar kent de agenda van Jimi niet.
-- `tools/breed.py` maakt de brede studiofoto van de autopagina en de contourtekst voor de footer.
+- `tools/contour.py` maakt de contourtekst voor de footer.
 - De afspraak gaat in drie stappen, met alleen hele uren. De G63-video (`video/g63.mp4`, omslag `img/g63.webp`) komt van Instagram-post DgnHYcjo4YC en staat op de site zelf, dus zonder cookies.
 - Kaart en leasecalculator laden pas na toestemming (`jg-cookies` in localStorage).
 - Algemene voorwaarden en disclaimer zijn een opzet en moeten voor livegang juridisch worden nagekeken.
