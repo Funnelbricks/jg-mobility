@@ -53,6 +53,8 @@ if (typeof document !== 'undefined') {
   const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const query = new URLSearchParams(location.search);
   const WA = 'https://wa.me/31621331374?text=';
+  // Zelfde server als de huidige site. Die zet de aanvraag in het dashboard en mailt Jimi.
+  const API = location.hostname === 'localhost' ? 'http://localhost:3001/api/aanvraag' : 'https://www.jgmobility.nl/api/aanvraag';
 
   // Kop: doorzichtig bovenaan de hero, weg bij omlaag scrollen, terug bij omhoog.
   const bar = $('.bar');
@@ -301,7 +303,7 @@ if (typeof document !== 'undefined') {
 
   // Kenteken opzoeken bij de RDW (open data, geen sleutel nodig).
   const rdw = $('[data-rdw]');
-  let gevonden = '';
+  let gevonden = '', voertuig = null;
   if (rdw) {
     const uit = $('[data-rdw-uit]'), start = uit.textContent;
     let beurt = 0, timer;
@@ -312,7 +314,7 @@ if (typeof document !== 'undefined') {
     };
     const zoek = async () => {
       const mijn = ++beurt, k = rdw.value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      gevonden = '';
+      gevonden = ''; voertuig = null;
       if (k.length !== 6) { zeg('', start); return; }
       zeg('', 'Even zoeken bij de RDW...');
       try {
@@ -332,13 +334,14 @@ if (typeof document !== 'undefined') {
         const extra = [jaar, klein(v.eerste_kleur), brandstof.map((b) => klein(b.brandstof_omschrijving)).join(' en '),
           a && `APK tot ${a.slice(6, 8)}-${a.slice(4, 6)}-${a.slice(0, 4)}`].filter((x) => x && x !== 'n.v.t.' && x !== 'niet geregistreerd');
         zeg(gevonden, extra.join(', '));
+        voertuig = { merk: naam(v.merk), model, jaar };
         if (jaar) gevonden += ` uit ${jaar}`;
         rdw.dispatchEvent(new Event('change', { bubbles: true }));
       } catch {
         if (mijn === beurt) zeg('', 'De RDW reageert nu niet. Je kunt gewoon verder, wij zoeken je auto op.');
       }
     };
-    rdw.addEventListener('input', () => { clearTimeout(timer); beurt++; gevonden = ''; timer = setTimeout(zoek, 450); });
+    rdw.addEventListener('input', () => { clearTimeout(timer); beurt++; gevonden = ''; voertuig = null; timer = setTimeout(zoek, 450); });
     if (query.get('kenteken')) { rdw.value = kentekenNetjes(query.get('kenteken')); zoek(); }
   }
   const route = $$('input[name=route][type=radio]').find((r) => r.value === query.get('route'));
@@ -391,6 +394,7 @@ if (typeof document !== 'undefined') {
         Object.assign(r, { type: 'radio', name: 'dag', value: voluit, disabled: !dagVrij(d, nu) });
         r.required = !r.disabled;
         r.dataset.label = 'Dag';
+        r.dataset.iso = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
         r.setAttribute('aria-label', voluit);
         if (!r.disabled) vrij++;
         if (d.getDate() === 1) label.style.gridColumnStart = ((d.getDay() + 6) % 7) + 1;
@@ -449,7 +453,7 @@ if (typeof document !== 'undefined') {
     setTimeout(() => { b.textContent = eerst; }, 2500);
   }));
 
-  // Eén afhandeling voor alle formulieren: controleren, samenvatten, klaarzetten voor WhatsApp of e-mail.
+  // Eén afhandeling voor alle formulieren: controleren, foto's en antwoorden versturen, en pas "binnen" zeggen als de server dat bevestigt.
   const vulLijst = (dl, regels) => dl.replaceChildren(...regels.map(([k, v]) => {
     const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = k; dd.textContent = v; d.append(dt, dd);
@@ -491,35 +495,32 @@ if (typeof document !== 'undefined') {
         teken([teveel && `${teveel} niet toegevoegd: het maximum is ${MAX_FOTOS}.`, fout_ && `${fout_} overgeslagen: alleen JPG, PNG of WebP.`].filter(Boolean).join(' '));
       });
     }
-    // De site heeft hier geen server. Foto's gaan via het deelvenster van het apparaat, dat er hooguit 10 per keer aanneemt.
-    const zetDeel = (titel) => {
-      const deel = $('[data-deel]', klaar), knop = $('button', deel), uitleg = $('p', deel);
-      deel.hidden = !fotos.length;
-      if (!fotos.length) return;
-      const kan = navigator.canShare && navigator.canShare({ files: [fotos[0].bestand] });
-      knop.hidden = !kan;
-      uitleg.textContent = kan
-        ? 'Verstuur eerst je aanvraag hierboven. Deel daarna je foto\'s in hetzelfde WhatsApp-gesprek, of mail ze naar info@jgmobility.nl.'
-        : `Je foto's gaan op dit apparaat niet vanzelf mee. Voeg ze toe in WhatsApp of in je e-mail, nadat je hierboven op versturen hebt geklikt.`;
-      let gedeeld = 0;
-      const label = () => {
-        const tot = Math.min(gedeeld + 10, fotos.length);
-        knop.disabled = gedeeld >= fotos.length;
-        $('span', knop).textContent = knop.disabled ? "Alle foto's gedeeld" : fotos.length > 10 ? `Deel foto ${gedeeld + 1} t/m ${tot}` : "Deel je foto's";
-      };
-      knop.onclick = async () => {
-        const groep = fotos.slice(gedeeld, gedeeld + 10).map((x) => x.bestand);
-        try { await navigator.share({ files: groep, title: titel }); gedeeld += groep.length; label(); } catch (e) {
-          if (e.name !== 'AbortError') uitleg.textContent = "Delen lukte niet. Voeg je foto's zelf toe in WhatsApp of in je e-mail.";
+    // Het nummer blijft gelijk bij opnieuw proberen, zodat een aanvraag nooit dubbel binnenkomt.
+    const id = crypto.randomUUID ? crypto.randomUUID() : '';
+    /** Stuurt de foto's per drie tegelijk en geeft terug hoeveel er niet aankwamen. */
+    const stuurFotos = async (meld) => {
+      let volgende = 0, klaarMet = 0, mis = 0;
+      const werker = async () => {
+        while (volgende < fotos.length) {
+          const nr = ++volgende, foto = fotos[nr - 1];
+          for (let poging = 0; poging < 2 && foto.verstuurd !== nr; poging++) {
+            try {
+              const r = await fetch(`${API}/foto?id=${id}&nr=${nr}`, { method: 'POST', body: foto.bestand, signal: AbortSignal.timeout(60000) });
+              if (r.ok) foto.verstuurd = nr; else if (r.status < 500) break;
+            } catch { /* nog een poging */ }
+          }
+          if (foto.verstuurd !== nr) mis++;
+          meld(`Foto ${++klaarMet} van ${fotos.length} verstuurd`);
         }
       };
-      label();
+      await Promise.all([werker(), werker(), werker()]);
+      return mis;
     };
     const antwoorden = () => {
       const regels = $$('[data-label]', f).filter((v) => !v.matches(':disabled') && gekozen(v)).map((v) => [v.dataset.label, v.dataset.tekst || v.value.trim()]);
       const k = regels.findIndex(([naam]) => naam === 'Kenteken');
       if (gevonden && k >= 0) regels.splice(k + 1, 0, ['Auto', gevonden]);
-      if (fotos.length) regels.push(["Foto's", `${fotos.length} ${fotos.length === 1 ? 'foto' : "foto's"}, stuur ik mee`]);
+      if (fotos.length) regels.push(["Foto's", String(fotos.length)]);
       return regels;
     };
     if (bon) {
@@ -584,29 +585,51 @@ if (typeof document !== 'undefined') {
       naar(auto ? 1 : 0, false);
     }
 
-    f.addEventListener('submit', (e) => {
+    const stand = $('[data-stand]', f), nood = $('[data-nood]', f);
+    f.addEventListener('submit', async (e) => {
       e.preventDefault();
       // Enter in een eerdere stap betekent verder, niet versturen.
       if (blokken.length && bijStap < blokken.length - 1) { verder(); return; }
-      if (!compleet(f)) return;
+      if (f.dataset.bezig || !compleet(f)) return;
       if (bezig) { fout.textContent = "Je foto's worden nog klaargemaakt. Probeer het zo nog eens."; fout.hidden = false; return; }
-      const regels = antwoorden(), tekst = berichtTekst(f.dataset.aanvraag, regels);
-      const wa = WA + encodeURIComponent(tekst);
-      const mail = `mailto:info@jgmobility.nl?subject=${encodeURIComponent('Bericht via de website')}&body=${encodeURIComponent(tekst.replace(/\n/g, '\r\n'))}`;
-      if ('direct' in f.dataset) {
-        const viaMail = e.submitter && e.submitter.dataset.via === 'mail';
-        if (viaMail) location.href = mail; else window.open(wa, '_blank', 'noopener');
-        $('[data-na]', f).textContent = `${viaMail ? 'Je mailprogramma' : 'WhatsApp'} opent met je afspraak. Druk daar op verzenden, dan bevestigt Jimi hem. Gaat er niets open? Bel +31 6 21331374.`;
-        return;
+      const regels = antwoorden(), keuze = $('input[name=auto]:checked', f), dag = $('input[name=dag]:checked', f), wens = $('input[name=route]:checked', f);
+      const meld = (t) => { stand.textContent = t; stand.hidden = !t; };
+      f.dataset.bezig = '1'; fout.hidden = true; nood.hidden = true;
+      // `inert` houdt alles vast tijdens het versturen, ook het weghalen van foto's.
+      $$('fieldset,button', f).forEach((v) => { v.inert = true; });
+      meld(fotos.length ? `${fotos.length === 1 ? 'Je foto wordt' : "Je foto's worden"} verstuurd` : 'Wordt verstuurd');
+      let probleem = 'Het versturen lukte niet. Probeer het nog eens, of stuur het via WhatsApp.';
+      try {
+        const mis = await stuurFotos(meld);
+        meld('Bijna klaar');
+        const r = await fetch(API, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60000),
+          body: JSON.stringify({
+            id, regels: regels.filter(([k]) => k !== "Foto's"), fotosGekozen: fotos.length, website: f.elements.website.value,
+            soort: f.dataset.soort === 'auto' ? { inruilen: 'inruil', consignatie: 'consignatie' }[wens.value] || 'taxatie' : f.dataset.soort,
+            voertuig: regels.some(([k]) => k === 'Kenteken') ? voertuig : null,
+            autoId: keuze && !keuze.matches(':disabled') && keuze.id ? Number(keuze.id.replace('auto-', '')) : null,
+            dag: dag ? dag.dataset.iso : '',
+          }),
+        });
+        if (r.status === 400) probleem = (await r.json()).error || probleem;
+        if (!r.ok) throw new Error(r.status);
+        probleem = '';
+        vulLijst($('dl', klaar), regels);
+        const fotomis = $('[data-fotomis]', klaar);
+        fotomis.hidden = !mis;
+        fotomis.textContent = mis ? `Let op: ${mis} van je ${fotos.length} foto's kwamen niet aan. App ze even naar Jimi.` : '';
+        f.hidden = true; klaar.hidden = false;
+        klaar.focus({ preventScroll: true });
+        klaar.scrollIntoView({ block: 'center' });
+      } catch {
+        fout.textContent = probleem; fout.hidden = false;
+        nood.href = WA + encodeURIComponent(berichtTekst(f.dataset.aanvraag, regels)); nood.hidden = false;
+      } finally {
+        meld('');
+        delete f.dataset.bezig;
+        $$('fieldset,button', f).forEach((v) => { v.inert = false; });
       }
-      vulLijst($('dl', klaar), regels);
-      $('[data-wa]', klaar).href = wa;
-      $('[data-mail]', klaar).href = mail;
-      zetDeel(`Foto's bij aanvraag ${(regels.find(([k]) => k === 'Kenteken') || ['', ''])[1]}`.trim());
-      f.hidden = true; klaar.hidden = false;
-      klaar.focus({ preventScroll: true });
-      klaar.scrollIntoView({ block: 'center' });
     });
-    if (klaar) $('[data-aanpassen]', klaar).addEventListener('click', () => { klaar.hidden = true; f.hidden = false; f.scrollIntoView({ block: 'start' }); });
   });
 }
