@@ -229,7 +229,11 @@ BUSSEN = [
     ("Vito", "Mercedes-Benz", "Voor monteurs en hoveniers in de stad. Parkeert makkelijk."),
 ]
 BUSRIJEN = "".join(f'<li><a href="zoekopdracht.html?model={quote(f"{merk} {m}")}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
-BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy buskop"><div class="wrap"><h2>Een bus die met je meewerkt</h2><div><p class="lede">Je gereedschap altijd bij je, je bedrijfsnaam op de zijkant en ruimte voor de volgende klus. Jimi zoekt de bus die bij jouw werk past.</p><div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfsbus. Dit heb ik nodig: "), "knop lijn")}</div></div></div></div>
+BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busshow"><div class="busbeeld"><img src="img/bus.webp" alt="Zwarte Ford Transit Custom in de studio" width="1000" height="680" loading="lazy">
+<svg viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><text data-busnaam transform="matrix(1 .43 0 1 258 320)" text-anchor="middle" dominant-baseline="central" font-size="30">JOUW NAAM</text></svg></div>
+<div class="bustekst"><h2>Jouw naam op deze bus?</h2><p class="lede">Typ je bedrijfsnaam en kijk hoe hij staat. Jimi zoekt daarna de bus die bij je werk past.</p>
+<label data-busveld hidden>Je bedrijfsnaam<input type="text" maxlength="22" autocomplete="organization" placeholder="Bijvoorbeeld Bakker Bouw"></label>
+<div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfsbus. Dit heb ik nodig: "), "knop lijn")}</div></div></div>
 <div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div>
 <div class="busplus"><h3>Slim voor je bedrijf</h3><dl><div><dt>Btw terugvragen</dt><dd>Koop je een btw-bus voor je bedrijf, dan kun je de btw meestal terugvragen.</dd></div><div><dt>Betalen per maand</dt><dd>Met financial lease houd je geld over voor je werk. Meestal heb je binnen 24 uur uitslag. <a href="leasen.html">Bekijk leasen</a></dd></div><div><dt>Oude bus inruilen</dt><dd>De waarde gaat direct van je volgende bus af. <a href="inruilen.html">Vraag een voorstel aan</a></dd></div></dl></div></div></section>"""
 

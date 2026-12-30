@@ -65,3 +65,5 @@ for naam, kleur in (('logo-wit', (255, 255, 255)), ('logo-navy', (0, 19, 55))):
 Image.open(P / 'Favicon.png').save(UIT / 'favicon.png')
 Path('data.json').write_text(json.dumps(dict(autos=data, verkocht_totaal=sum(bool(a.get('verkocht')) for a in autos.values())), ensure_ascii=False, indent=1), encoding='utf8')
 print(alfa.size, [(d['woord'], d['cqw']) for d in data])
+bus = Image.open('C:/Users/Gebruiker/OneDrive - Q4S/Documenten/Opdrachten/Funnelbricks/Projecten/JG Mobility/Afbeeldingen/ford-transit-custom.png').convert('RGB')
+bewaar(bus.crop((190, 330, 1190, 1010)), 'bus.webp', 88)  # bovenkant eraf, de naam in build.py staat op deze uitsnede
