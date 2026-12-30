@@ -1,8 +1,12 @@
-"""Voorproefje nieuwe JG Mobility-site. Inhoud hier aanpassen, dan `python build.py`, daarna de HTML committen."""
+"""JG Mobility-site. Inhoud hier aanpassen.
+`python build.py` bouwt het voorproefje, `python build.py live <map van de website-repo>` zet het ontwerp klaar voor jgmobility.nl.
+Live vult Next de plekken `<!--NAAM-->` met de auto's uit het dashboard (website/lib/site)."""
 import functools
 import hashlib
 import json
 import re
+import shutil
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -13,6 +17,28 @@ VER = hashlib.md5((ROOT / "site.js").read_bytes().replace(b"\r\n", b"\n")).hexdi
 NR = "31621331374"
 TEL, TEL_TXT, WA = f"tel:+{NR}", "+31 6 21331374", f"https://wa.me/{NR}"
 LIVE = "https://www.jgmobility.nl"
+VOOR_LIVE = "live" in sys.argv
+# Pagina -> (adres, titel, omschrijving) op jgmobility.nl. Adressen die Google al kent blijven zoals ze zijn.
+PAD = {
+    "index": ("/", "Bedrijfswagens en occasions in Barendrecht | JG Mobility", "Bedrijfswagen of occasion kopen in Barendrecht? Bekijk het aanbod van JG Mobility, ruil je auto in of laat hem verkopen. Eén vast aanspreekpunt, vlak bij Rotterdam."),
+    "aanbod": ("/aanbod", "Occasions en bedrijfswagens te koop in Barendrecht | JG Mobility", "Bekijk alle occasions en bedrijfswagens die nu te koop staan bij JG Mobility in Barendrecht. Inruil mogelijk, zakelijke lease en een proefrit op afspraak."),
+    "taxatie": ("/diensten/inkoop-taxatie", "Auto verkopen in Barendrecht: gratis taxatie | JG Mobility", "Wat is je auto waard? Vul je kenteken in en je hoort binnen 24 uur een bod van JG Mobility in Barendrecht. Gratis, vrijblijvend, ook met schade."),
+    "inruilen": ("/inruilen", "Auto inruilen in Barendrecht: voorstel in 24 uur | JG Mobility", "Je auto of bus inruilen in Barendrecht? Geef je kenteken door en je krijgt binnen 24 uur een inruilvoorstel van JG Mobility. Gratis en vrijblijvend."),
+    "consignatie": ("/consignatie", "Auto consignatie Barendrecht en Rotterdam | JG Mobility", "Laat je auto verkopen via consignatie bij JG Mobility in Barendrecht. Je blijft rijden, betaalt niets vooraf en wij regelen foto's, kopers en papieren."),
+    "leasen": ("/financial-lease", "Financial lease bedrijfswagen of occasion | JG Mobility", "Een bedrijfswagen of occasion via financial lease. Meestal binnen 24 uur uitslag, geen jaarcijfers nodig. Bereken je maandbedrag bij JG Mobility in Barendrecht."),
+    "zoekopdracht": ("/zoekopdracht", "Auto of bedrijfswagen laten zoeken | JG Mobility", "Staat jouw auto of bestelbus er niet bij? Geef je wensen door en Jimi van JG Mobility zoekt mee in zijn netwerk. Je hoort binnen 24 uur iets."),
+    "over-ons": ("/over-ons", "Over Jimi Gaillard, autobedrijf in Barendrecht | JG Mobility", "Maak kennis met Jimi Gaillard, oprichter van JG Mobility in Barendrecht. Persoonlijk advies bij het kopen, inruilen of verkopen van je auto of bus."),
+    "contact": ("/contact", "Contact en afspraak in Barendrecht | JG Mobility", "Plan een bezichtiging, proefrit of taxatie bij JG Mobility, Arnhemseweg 10a in Barendrecht. Bel of app +31 6 21331374, elke dag van 10:00 tot 21:00."),
+    "reviews": ("/reviews", "Reviews en ervaringen | JG Mobility Barendrecht", "Lees wat klanten op Google schrijven over JG Mobility in Barendrecht."),
+    "veelgestelde-vragen": ("/faq", "Veelgestelde vragen over kopen en verkopen | JG Mobility", "Antwoorden op vragen over auto kopen, APK, inruilen, consignatie, financial lease en langskomen bij JG Mobility in Barendrecht."),
+    "verkocht": ("/recent-verkocht", "Recent verkochte auto's | JG Mobility Barendrecht", "Een greep uit de auto's en bussen die JG Mobility in Barendrecht verkocht. Zoek je iets vergelijkbaars, dan zoekt Jimi met je mee."),
+    "privacy": ("/privacy", "Privacyverklaring | JG Mobility", "Hoe JG Mobility met je gegevens omgaat."),
+    "cookies": ("/cookies", "Cookies | JG Mobility", "Welke cookies deze site gebruikt en hoe je je keuze aanpast."),
+    "disclaimer": ("/disclaimer", "Disclaimer | JG Mobility", "Wat je van de informatie op deze site mag verwachten."),
+    "algemene-voorwaarden": ("/algemene-voorwaarden", "Algemene voorwaarden | JG Mobility", "De voorwaarden van JG Mobility voor koop, inruil, taxatie en consignatie."),
+}
+# Pagina's die alleen live bestaan; Next maakt ze.
+ALLEEN_LIVE = {"bedrijfswagens": "/bedrijfswagens", "personenautos": "/personenautos", "blog": "/blog", **{f"bedrijfswagens-{m}": f"/bedrijfswagens/{m}" for m in ("sprinter", "master", "crafter", "transit", "vito")}}
 NAV = [("aanbod", "Aanbod"), ("taxatie", "Taxatie"), ("inruilen", "Inruilen"), ("consignatie", "Consignatie"), ("leasen", "Leasen"),
        ("over-ons", "Over ons"), ("contact", "Contact")]
 VOET = [
@@ -20,6 +46,9 @@ VOET = [
     ("Je auto verkopen", [("taxatie", "Gratis taxatie"), ("inruilen", "Inruilen"), ("consignatie", "Consignatie")]),
     ("JG Mobility", [("over-ons", "Over Jimi"), ("reviews", "Reviews"), ("veelgestelde-vragen", "Veelgestelde vragen"), ("contact", "Contact")]),
 ]
+if VOOR_LIVE:
+    VOET[0][1][1:1] = [("bedrijfswagens", "Bedrijfswagens"), ("personenautos", "Personenauto's")]
+    VOET[2][1].insert(3, ("blog", "Blog"))
 JURIDISCH = [("algemene-voorwaarden", "Algemene voorwaarden"), ("disclaimer", "Disclaimer"), ("privacy", "Privacyverklaring"), ("cookies", "Cookies")]
 CONTOUR = json.loads((ROOT / "contour.json").read_text(encoding="utf8"))
 ADRES = "Arnhemseweg+10a,+2994+LA+Barendrecht"
@@ -72,6 +101,13 @@ def verkochtkaart(a):
     return f"""<li class="vk">{toneel(a)}<p><b>{a['merk']} {a['naam']}</b><span>{a['jaar']}, {getal(a['km'])} km</span></p></li>"""
 
 
+KOOP = "<!--KOOP-->" if VOOR_LIVE else "".join(map(koopkaart, TE_KOOP))
+KOOP_EERST = "<!--KOOP_EERST-->" if VOOR_LIVE else "".join(koopkaart(a, True) for a in TE_KOOP)
+WEG = "<!--VERKOCHT-->" if VOOR_LIVE else "".join(map(verkochtkaart, VERKOCHT))
+AANTAL = "<!--AANTAL-->" if VOOR_LIVE else len(TE_KOOP)
+TOTAAL = "<!--TOTAAL-->" if VOOR_LIVE else DATA["verkocht_totaal"]
+
+
 def plaat(id_, label, knop, doel="taxatie", auto=""):
     """Kentekeninvoer die naar het formulier op de pagina `doel` gaat."""
     extra = f'<input type="hidden" name="auto" value="{auto}">' if auto else ""
@@ -102,6 +138,9 @@ def chips(naam, label, opties, gekozen="", eis=False):
 
 def welke():
     """Autokeuze met filters. Een filter staat er alleen als er in de voorraad iets te kiezen valt."""
+    if VOOR_LIVE:
+        return "<!--WELKE-->"
+
     def keuze(sleutel, naam, opties, tot=""):
         return f'<label>{naam}<select data-filter="{sleutel}"{tot}><option value="">Alles</option>{opties}</select></label>' if opties else ""
 
@@ -232,7 +271,7 @@ def reviewblok(kop="h2", meer=True):
     return f'<section class="wrap blok gblok"><{kop}>Wat klanten zeggen</{kop}><p class="gscore">{G_LOGO}<b>5,0</b>{STERREN}<span>op Google</span></p>{REVIEWKAARTEN}{knop}</section>'
 
 
-VERKOCHTSTRIP = f'<ul class="strip" data-strip aria-label="Recent verkochte auto\'s">{"".join(map(verkochtkaart, VERKOCHT))}</ul>'
+VERKOCHTSTRIP = f'<ul class="strip" data-strip aria-label="Recent verkochte auto\'s">{WEG}</ul>'
 BREED = """<div class="breed"><img src="img/breed-17.webp" alt="Zwarte BMW X5, verkocht door JG Mobility" width="1672" height="750" loading="lazy">
 <span class="woord" style="--g:16.3cqw" aria-hidden="true">VERKOCHT</span><img class="los" src="img/breed-17-los.webp" alt="" width="1672" height="750" loading="lazy"></div>"""
 STAPLIJST = stappen(STAPPEN)
@@ -243,7 +282,7 @@ BUSSEN = [
     ("Transit", "Ford", "Voor elk vak een maat, van compacte Custom tot grote bus."),
     ("Vito", "Mercedes-Benz", "Voor monteurs en hoveniers in de stad. Parkeert makkelijk."),
 ]
-BUSRIJEN = "".join(f'<li><a href="zoekopdracht.html?model={quote(f"{merk} {m}")}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
+BUSRIJEN = "".join(f'<li><a href="{f"bedrijfswagens-{m.lower()}.html" if VOOR_LIVE else f"zoekopdracht.html?model={quote(f'{merk} {m}')}"}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
 BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busduo"><div><h2>Gespecialiseerd in bedrijfswagens</h2><p class="lede">Je bus moet elke dag voor je klaarstaan. Jimi helpt je aan een bedrijfswagen die past bij je werk, je lading en je budget.</p>
 <ul class="vink"><li>{icon("check")}Btw meestal terug te vragen bij een btw-bus</li><li>{icon("check")}<a href="leasen.html">Betalen per maand met financial lease</a></li><li>{icon("check")}<a href="inruilen.html">Je oude bus direct inruilen</a></li></ul>
 <div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfswagen. Dit heb ik nodig: "), "knop lijn")}</div></div>
@@ -252,14 +291,14 @@ BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busduo"><div
 
 INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload="none" poster="img/hero.jpg" data-hero aria-hidden="true"></video>
 <div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>Jimi regelt het.</span></h1><p>Bedrijfswagens en geselecteerde occasions in Barendrecht, met één vast aanspreekpunt.</p>{link('Bekijk het aanbod', 'aanbod.html', 'knop wit heroknop')}</div>
-<div class="deuren"><div class="deur koop"><h2>Ik zoek een auto</h2><p>Er staan er nu {len(TE_KOOP)} klaar, en Jimi zoekt graag mee.</p>{link('Bekijk het aanbod', 'aanbod.html')}</div>
+<div class="deuren"><div class="deur koop"><h2>Ik zoek een auto</h2><p>Er staan er nu {AANTAL} klaar, en Jimi zoekt graag mee.</p>{link('Bekijk het aanbod', 'aanbod.html')}</div>
 <div class="deur verkoop"><h2>Ik wil van mijn auto af</h2>{plaat('k-hero', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}<a class="stil" href="consignatie.html">Liever laten verkopen? Zo werkt consignatie</a></div></div></section>
-<section class="wrap blok"><h2>Nu te koop</h2><div class="koop2">{''.join(koopkaart(a) for a in TE_KOOP)}</div><a class="stil na" href="aanbod.html">Bekijk het hele aanbod</a></section>
+<section class="wrap blok"><h2>Nu te koop</h2><div class="koop2">{KOOP}</div><a class="stil na" href="aanbod.html">Bekijk het hele aanbod</a></section>
 {BUS}
 <section class="navy blok" id="verkopen"><div class="wrap"><h2>Drie manieren om je auto te verkopen</h2><p class="lede">Kies wat het best bij je past. Twijfel je, dan denkt Jimi mee.</p>{kiezer()}</div></section>
 <section class="consig"><div class="wrap kop"><h2>Jij rijdt door. Wij verkopen.</h2><p class="lede">Dat is consignatie: je auto staat te koop, maar gewoon bij jou voor de deur.</p></div>{BREED}
 <div class="wrap">{STAPLIJST}{link('Meld je auto aan', 'consignatie.html#aanmelden')}</div></section>
-<section class="blok"><div class="wrap"><h2>{DATA['verkocht_totaal']} auto's vonden al een nieuwe eigenaar</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>
+<section class="blok"><div class="wrap"><h2>{TOTAAL} auto's vonden al een nieuwe eigenaar</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>
 <section class="wrap jimi trio"><div><h2>Je hebt altijd Jimi aan de lijn</h2><p>Geen gladde verkooppraatjes en geen standaard scripts, maar oprecht advies van iemand die van auto's houdt.</p></div>
 <img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160" loading="lazy">
 <div><ul class="vink"><li>{icon('check')}De prijs die je ziet, is de prijs</li><li>{icon('check')}Inruil van je auto of bus is mogelijk</li><li>{icon('check')}Papieren, kenteken en aflevering geregeld</li></ul>{link('Maak kennis met Jimi', 'over-ons.html', 'knop lijn')}</div></section>
@@ -267,8 +306,8 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <section class="lease" id="leasen"><div class="wrap"><div><h2>Zakelijk rijden met financial lease</h2><p class="lede">De auto staat vanaf dag één op naam van je onderneming. Wij verzorgen de aanvraag bij In Lease Auto's.</p>{link('Bereken je maandbedrag', 'leasen.html')}</div>
 <ul class="vink"><li>{icon('check')}Meestal binnen 24 uur uitslag</li><li>{icon('check')}Geen jaarcijfers nodig</li><li>{icon('check')}Geen kilometerbeperking</li><li>{icon('check')}Je wordt eigenaar van de auto</li></ul></div></section>"""
 
-AANBOD = f"""<section class="kopblok wrap"><h1>Aanbod</h1><p class="lede">{len(TE_KOOP)} auto's te koop. Bekijken en proefrijden gaat op afspraak.</p></section>
-<section class="wrap"><div class="koop2">{''.join(koopkaart(a, True) for a in TE_KOOP)}</div></section>{BUS}
+AANBOD = f"""<section class="kopblok wrap"><h1>Aanbod</h1><p class="lede">{AANTAL} auto's te koop. Bekijken en proefrijden gaat op afspraak.</p></section>
+<section class="wrap"><div class="koop2">{KOOP_EERST}</div></section>{BUS}
 <section class="blok"><div class="wrap"><h2>Al verkocht</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>"""
 
 VRAGEN = [
@@ -298,7 +337,7 @@ OVER = f"""<section class="wrap jimi kopblok"><img src="img/jimi-bmw.webp" alt="
 INRUILEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Ruil je auto in</h1><p class="lede">De waarde van je huidige auto of bus gaat direct van de volgende af. Je hoort binnen 24 uur een voorstel.</p>
 {vink('Gratis en vrijblijvend', 'Alle merken en modellen', 'Ook met schade of veel kilometers', 'Papieren en kenteken geregeld')}</div>{aanvraag('inruilen')}</section>
 <section class="navy blok"><div class="wrap"><h2>Zo gaat inruilen</h2>{stappen([("Je geeft je auto door", "Kenteken en kilometerstand zijn genoeg. Foto's helpen om de waarde goed in te schatten."), ("Jij krijgt een voorstel", "Jimi bekijkt je auto zelf en laat binnen 24 uur weten wat hij waard is."), ("Je rijdt weg in je volgende", "Akkoord? Dan verrekenen we het bedrag en regelen wij de papieren.")])}</div></section>
-<section class="wrap blok"><h2>Waar je op kunt inruilen</h2><div class="koop2">{''.join(koopkaart(a) for a in TE_KOOP)}</div></section>"""
+<section class="wrap blok"><h2>Waar je op kunt inruilen</h2><div class="koop2">{KOOP}</div></section>"""
 
 CALC = "https://calculator.inleaseautos.nl/?dealer_id=13504&amp;ref=" + quote(LIVE + "/financial-lease", safe="")
 LEASEN = f"""<section class="wrap kopblok leasekop"><div><h1>Zakelijk leasen</h1><p class="lede">Je betaalt in termijnen en de auto staat vanaf dag één op naam van je onderneming. Met de calculator reken je meteen je maandbedrag uit.</p></div>
@@ -316,8 +355,8 @@ ZOEK = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Laat Jim
 <fieldset><legend>Brandstof</legend>{chips("brandstof", "Brandstof", ["Maakt niet uit", "Benzine", "Diesel", "Hybride", "Elektrisch"], "Maakt niet uit")}</fieldset>
 <fieldset><legend>Nog iets belangrijks?</legend><label for="extra">Extra wensen <small>mag leeg</small></label><textarea id="extra" name="extra" rows="3" data-label="Extra wensen" placeholder="Trekhaak, automaat, laadruimte"></textarea></fieldset>{BEREIK}""", "Verstuur je zoekopdracht", "Je krijgt binnen 24 uur antwoord.")}</section>"""
 
-VERKOCHTP = f"""<section class="kopblok wrap"><h1>Verkocht</h1><p class="lede">{DATA['verkocht_totaal']} auto's vonden via Jimi al een nieuwe eigenaar. Dit is een greep daaruit.</p></section>
-<section class="wrap"><ul class="raster">{''.join(map(verkochtkaart, VERKOCHT))}</ul></section>
+VERKOCHTP = f"""<section class="kopblok wrap"><h1>Verkocht</h1><p class="lede">{TOTAAL} auto's vonden via Jimi al een nieuwe eigenaar. Dit is een greep daaruit.</p></section>
+<section class="wrap"><ul class="raster">{WEG}</ul></section>
 <section class="navy blok naar-voet"><div class="wrap inruil"><div><h2>Staat die van jou hier straks ook?</h2><p class="lede">Verkoop hem direct of laat hem verkopen terwijl je doorrijdt.</p></div>{plaat('k-verkocht', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}</div></section>"""
 
 REVIEWP = reviewblok("h1", False)
@@ -331,6 +370,7 @@ FAQ = [
     ]),
     ("Consignatie", [("Wat is consignatie?", "Wij verkopen je auto in jouw opdracht. Jij blijft erin rijden tot hij verkocht is. Foto's, advertenties, bezichtigingen, onderhandelen en papieren doen wij.")] + VRAGEN),
     ("Kopen en leasen", [
+        ("Krijg ik een nieuwe APK bij mijn auto?", "Ja, als de APK bij verkoop is verlopen. Loopt hij nog, dan neem je de resterende looptijd over. Bij elke auto staat tot wanneer de APK geldig is."),
         ("Kan ik mijn huidige auto inruilen?", "Ja, dat kan met een auto en met een bus. De waarde gaat direct van je volgende auto af."),
         ("Kan ik zakelijk leasen?", "Ja, via financial lease. Wij verzorgen de aanvraag bij In Lease Auto's. Op de pagina Leasen reken je zelf je maandbedrag uit."),
         ("Kan ik als particulier financieren?", "We werken samen met financieringspartners. Bespreek met Jimi wat er in jouw situatie kan."),
@@ -354,17 +394,18 @@ PRIVACY = lees("Privacyverklaring", f"""<h2>Wie is verantwoordelijk?</h2><p>JG M
 <h2>Welke gegevens krijgen we?</h2><p>Alleen wat je zelf geeft. Verstuur je een formulier, dan komen je antwoorden en foto's binnen in onze mail en in ons eigen klantsysteem.</p>
 <ul><li>Bij een afspraak: je naam, telefoonnummer, eventueel je e-mailadres, gekozen dag en tijd, en om welke auto het gaat.</li><li>Bij een taxatie, inruil of consignatie: je naam, telefoonnummer, eventueel je e-mailadres, kenteken, kilometerstand, wat je over de auto vertelt en de foto's die je meestuurt.</li><li>Bij een zoekopdracht of vraag: je naam, telefoonnummer, eventueel je e-mailadres en je wensen of vraag.</li></ul>
 <p>We gebruiken dit om je te antwoorden, de afspraak te plannen of een voorstel te doen.</p>
-<h2>Welke andere partijen zijn betrokken?</h2><ul><li>RDW: vul je een kenteken in, dan vraagt je browser de openbare voertuiggegevens op bij de RDW.</li><li>Vercel, Neon en Resend: zij verzorgen voor ons de opslag van aanvragen en foto's, de database en het versturen van e-mail.</li><li>WhatsApp: app je ons, dan gelden ook de voorwaarden van WhatsApp.</li><li>Google Maps en In Lease Auto's: alleen als je hun kaart of calculator laat laden. Zij ontvangen dan je IP-adres en browsergegevens, en wat je zelf in de calculator invult.</li></ul>
+<h2>Welke andere partijen zijn betrokken?</h2><ul><li>RDW: vul je een kenteken in, dan vraagt je browser de openbare voertuiggegevens op bij de RDW.</li><li>Vercel, Neon en Resend: zij verzorgen voor ons de opslag van aanvragen en foto's, de database en het versturen van e-mail.</li>{'<li>Google Analytics: alleen als je toestemming geeft voor statistieken. Vercel telt bezoeken zonder cookies.</li>' if VOOR_LIVE else ''}<li>WhatsApp: app je ons, dan gelden ook de voorwaarden van WhatsApp.</li><li>Google Maps en In Lease Auto's: alleen als je hun kaart of calculator laat laden. Zij ontvangen dan je IP-adres en browsergegevens, en wat je zelf in de calculator invult.</li></ul>
 <p>We verkopen je gegevens niet en gebruiken ze niet voor advertenties. Hoe het met cookies zit, lees je op de pagina <a href="cookies.html">Cookies</a>.</p>
 <h2>Hoe lang bewaren we gegevens?</h2><ul><li>Vragen en berichten: tot ze zijn afgehandeld, en daarna maximaal twee jaar.</li><li>Taxaties, inruil en consignatie: zolang het loopt, en daarna maximaal twee jaar.</li><li>Gegevens bij een koop of verkoop: zeven jaar, omdat de Belastingdienst dat voorschrijft.</li></ul>
 <h2>Jouw rechten</h2><p>Je mag je gegevens inzien, laten verbeteren, laten verwijderen of overdragen. Ook kun je de verwerking laten beperken of er bezwaar tegen maken. Mail daarvoor naar {MAIL}. We reageren binnen een maand.</p>
 <p>Kom je er met ons niet uit, dan kun je een klacht indienen bij de <a href="https://www.autoriteitpersoonsgegevens.nl/" target="_blank" rel="noopener">Autoriteit Persoonsgegevens</a>.</p>""")
 
-COOKIES = lees("Cookies", f"""<p>Deze site houdt geen bezoekersstatistieken bij en volgt je niet voor advertenties. Inhoud van andere bedrijven laadt pas als jij dat goedvindt.</p>
+METEN = "<h2>Statistieken</h2><p>Geef je toestemming, dan meten we met Google Analytics hoe de site wordt gebruikt. Google plaatst daarvoor cookies die beginnen met _ga. Zonder toestemming laadt Google Analytics niet. Daarnaast telt onze hostingpartij Vercel bezoeken zonder cookies.</p>" if VOOR_LIVE else ""
+COOKIES = lees("Cookies", f"""<p>{"We volgen je niet voor advertenties. Statistieken van Google en inhoud" if VOOR_LIVE else "Deze site houdt geen bezoekersstatistieken bij en volgt je niet voor advertenties. Inhoud"} van andere bedrijven {"laden" if VOOR_LIVE else "laadt"} pas als jij dat goedvindt.</p>
 <h2>Noodzakelijk</h2><p>We bewaren je cookiekeuze in je eigen browser, onder de naam jg-cookies. Dat is nodig om je keuze te onthouden. Na 12 maanden vragen we het opnieuw.</p>
-<h2>Externe inhoud</h2><ul><li>Google Maps: de kaart op de contactpagina. Google kan je IP-adres ontvangen en eigen cookies plaatsen.</li><li>In Lease Auto's: de calculator op de leasepagina. Zij kunnen je IP-adres ontvangen en eigen cookies plaatsen.</li></ul>
+{METEN}<h2>Externe inhoud</h2><ul><li>Google Maps: de kaart op de contactpagina. Google kan je IP-adres ontvangen en eigen cookies plaatsen.</li><li>In Lease Auto's: de calculator op de leasepagina. Zij kunnen je IP-adres ontvangen en eigen cookies plaatsen.</li></ul>
 <p>Zeg je nee, dan werkt de rest van de site gewoon. Het adres en de routeknoppen blijven altijd zichtbaar.</p>
-<h2>Je keuze aanpassen</h2><p>Dat kan altijd, hier of onderaan elke pagina. Cookies die Google of In Lease Auto's al heeft geplaatst, verwijder je via de instellingen van je browser.</p>{INSTEL}""")
+<h2>Je keuze aanpassen</h2><p>Dat kan altijd, hier of onderaan elke pagina. Cookies die Google Maps of In Lease Auto's al heeft geplaatst, verwijder je via de instellingen van je browser.</p>{INSTEL}""")
 
 DISCLAIMER = lees("Disclaimer", f"""<p>JG Mobility stelt deze site met zorg samen. Toch kan er iets niet kloppen of verouderd zijn. Zie je een fout, laat het weten via {MAIL}.</p>
 <h2>Auto's en prijzen</h2><p>Een auto kan net verkocht of gereserveerd zijn. Foto's, uitvoering en opties zijn een zo goed mogelijke weergave. Controleer wat voor jou belangrijk is bij de bezichtiging. Wat we samen in de koopovereenkomst vastleggen, geldt.</p>
@@ -422,13 +463,13 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 # Gegevens per auto: RDW-register (december 2026). Sprint en topsnelheid: fabrieksopgave via AutoWeek (Fiat) en Autowereld (Seat).
 # De omschrijving van de Fiat op de live site hoort bij een andere (elektrische) uitvoering en is hier niet gebruikt.
 DETAIL = {
-    24: dict(kenteken="Z-624-HP", pk=70, sprint=13.8, top=167,
+    24: dict(bij="Deze 2022 Fiat 500e Icon", fotos=17, kenteken="Z-624-HP", pk=70, sprint=13.8, top=167,
              tekst=["Klein genoeg voor elke parkeerplek, met een stoffen dak dat open kan zodra de zon schijnt.", "Deze 500C is de Dolcevita-uitvoering met CarPlay, navigatie en airco. De benzinemotor krijgt hulp van een kleine elektromotor. Die laadt zichzelf op, dus je hebt geen stekker nodig.", "De boekjes en 2 sleutels zijn aanwezig."],
              specs=[[("Carrosserie", "Cabrio"), ("Kleur", "Grijs"), ("Kilometerstand", "41.049 km"), ("Eerste toelating", "28-04-2022"), ("APK tot", "25-06-2028"), ("Btw of marge", "Marge")],
                     [("Vermogen", "51,5 kW (70 pk)"), ("Brandstof", "Benzine, mild hybrid"), ("Transmissie", "Handgeschakeld"), ("Cilinders", "3"), ("Cilinderinhoud", "999 cc"), ("CO2-uitstoot", "108 g/km (WLTP)")],
                     [("Zitplaatsen", "4"), ("Lengte", "357 cm"), ("Breedte", "163 cm"), ("Rijklaar gewicht", "1.076 kg"), ("Maximaal gewicht", "1.338 kg"), ("Tellerstand RDW", "Geen oordeel")]],
              opties=[("Buitenkant", ["Stoffen dak", "Lichtmetalen velgen"]), ("Binnenkant", ["Airco", "Stuurwiel met knoppen"]), ("Techniek", ["Navigatie", "Apple CarPlay"])]),
-    25: dict(kenteken="HL-574-V", pk=116, sprint=9.8, top=202,
+    25: dict(bij="Deze 2016 SEAT Leon ST", fotos=17, kenteken="HL-574-V", pk=116, sprint=9.8, top=202,
              tekst=["Een ruime stationwagen met een zuinige turbomotor, voor wie veel meeneemt en ver rijdt.", "Je hebt navigatie, CarPlay, climate control en cruise control. Hij staat op 16 inch lichtmetalen velgen.", "De boekjes en 2 sleutels zijn aanwezig."],
              specs=[[("Carrosserie", "Stationwagen"), ("Kleur", "Grijs"), ("Kilometerstand", "201.578 km"), ("Eerste toelating", "01-03-2016"), ("APK tot", "08-05-2027"), ("Btw of marge", "Marge")],
                     [("Vermogen", "85 kW (116 pk)"), ("Brandstof", "Benzine"), ("Transmissie", "Handgeschakeld"), ("Cilinders", "3"), ("Cilinderinhoud", "999 cc"), ("Verbruik", "4,3 l/100 km (NEDC)")],
@@ -437,6 +478,12 @@ DETAIL = {
                      ("Binnenkant", ["Climate control", "Armsteun voor", "Leren stuurwiel", "Elektrische ramen voor en achter", "Achterbank neerklapbaar in delen"]),
                      ("Techniek", ["Navigatie", "Apple CarPlay en Android Auto", "DAB+ radio", "Cruise control", "Regensensor"])]),
 }
+APK = "Is de APK verlopen als je de auto koopt? Dan krijg je een nieuwe."
+# Auto's die er na de momentopname bij kwamen. De foto's en gegevens haalt de live site uit het dashboard en bij de RDW.
+KAART_LIVE = [dict(id=26, merk="Ford", naam="Transit Custom", woord="TRANSIT", cqw=16.3)]
+DETAIL_LIVE = {26: dict(bij="Deze Ford Transit Custom uit 2019 is een krachtige",
+    tekst=["Een zwarte Transit Custom met dubbele cabine: vijf zitplaatsen, met daarachter een aparte laadruimte.", "De 2.0 dieselmotor levert 170 pk en schakelt automatisch. Je hebt navigatie, cruise control en een trekhaak.", "Het is een btw-bus. Als ondernemer kun je de btw dus meestal terugvragen."],
+    opties=[("Buitenkant", ["Lichtmetalen velgen", "Trekhaak", "Zijschuifdeur rechts", "LED-dagrijverlichting", "Mistlampen voor"]), ("Binnenkant", ["Dubbele cabine", "Airco", "Leren stuurwiel met knoppen", "Beschermde laadvloer"]), ("Techniek", ["Navigatie", "Bluetooth", "DAB+ radio", "Cruise control", "Parkeersensoren voor en achter"])])}
 MOZAIEK = {24: (4, 6, 9), 25: (4, 7, 10)}
 
 
@@ -456,7 +503,7 @@ def autopagina(a):
     zoomknop = f'<button type="button" data-zoom aria-pressed="false" aria-label="Inzoomen">{icon("magnifying-glass-plus")}</button>'
     mini = "".join(f'<button type="button" aria-label="Toon foto {k + 1}"><img src="img/auto/{i}-{k:02}-s.webp" alt="" width="240" height="180" loading="lazy"></button>' for k in range(n))
     mozaiek = "".join(f'<button type="button" data-open="fotos" data-foto="{k}" aria-label="Open foto {k + 1} groot"><img src="img/auto/{i}-{k:02}.webp" alt="" width="1400" height="1050" loading="lazy"></button>' for k in MOZAIEK[i])
-    specs = '<div class="specs">' + "".join("<dl>" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in kolom) + "</dl>" for kolom in d["specs"]) + f'</div><p class="klein">Gegevens uit het register van de RDW voor kenteken {d["kenteken"]}. Sprint en topsnelheid zijn fabrieksopgaven.</p>'
+    specs = '<div class="specs">' + "".join("<dl>" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in kolom) + "</dl>" for kolom in d["specs"]) + f'</div><p class="klein">Gegevens uit het register van de RDW voor kenteken {d["kenteken"]}. Sprint en topsnelheid zijn fabrieksopgaven. {APK}</p>'
     beschrijving = '<div class="beschrijving">' + "".join(f"<p>{p}</p>" for p in d["tekst"]) + "</div>"
     opties = '<div class="opties">' + "".join(f"<div><h4>{t}</h4><ul>" + "".join(f"<li>{icon('check')}{o}</li>" for o in l) + "</ul></div>" for t, l in d["opties"]) + "</div>"
     financieren = f'<div class="financ"><p class="bedrag"><b>€ {lease(a["prijs"])}</b> per maand</p><p>Zakelijke lease over 72 maanden, zonder aanbetaling en met een slottermijn van € {getal(round(a["prijs"] * .15))}. Dit is een indicatie. In de meeste gevallen heb je binnen 24 uur uitslag.</p><div class="knoppen">{link("Reken zelf verder", "leasen.html")}{link("Bespreek het met Jimi", "contact.html?soort=leasen&amp;auto=" + str(i) + "#afspraak", "knop lijn")}</div></div>'
@@ -480,6 +527,10 @@ def autopagina(a):
 ZIJ = f"""<nav class="zij" aria-label="Direct contact"><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<span>WhatsApp</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<span>Mailen</span></a><a href="{TEL}">{icon('phone')}<span>Bellen</span></a></nav>"""
 
 
+VRAAG = "<h2>Mogen we cookies gebruiken?</h2><p>Voor bezoekersstatistieken, de kaart van Google en de calculator van In Lease Auto's." if VOOR_LIVE else "<h2>Mogen we de kaart en calculator laden?</h2><p>Die komen van Google en In Lease Auto's en kunnen cookies plaatsen."
+STAT = '<label><input type="checkbox" data-statistiek><span><b>Statistieken</b>Google Analytics, zodat we zien wat er beter kan.</span></label>' if VOOR_LIVE else ""
+
+
 def pagina(slug, titel, oms, body):
     menu = lambda lijst: "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}>{t}</a>' for s, t in lijst)
     nav = "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}><span data-t="{t}">{t}</span></a>' for s, t in [("index", "Home")] + NAV)
@@ -487,7 +538,7 @@ def pagina(slug, titel, oms, body):
     slot = "" if slug in ("contact", "taxatie", "inruilen", "zoekopdracht", "leasen", "verkocht", *(k for k, _ in JURIDISCH)) else f'<div class="wrap slot"><p>Even overleggen met Jimi?</p>{link("Maak een afspraak", "contact.html#afspraak", "knop wit")}</div>'
     return f"""<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#001337">
-<meta name="robots" content="noindex"><title>{titel} | JG Mobility</title><meta name="description" content="{oms}"><link rel="icon" href="img/favicon.png">
+{"<!--KOP-->" if VOOR_LIVE else f'<meta name="robots" content="noindex"><title>{titel} | JG Mobility</title><meta name="description" content="{oms}">'}<link rel="icon" href="img/favicon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style></head><body class="{'op-hero' if hero else 'op-auto' if slug in SLUG.values() else ''}"><a class="skip" href="#inhoud">Naar de inhoud</a><div id="wacht"></div>
 <header class="bar"><a class="logo" href="index.html" aria-label="JG Mobility, naar home"><img class="l-wit" src="img/logo-wit.png" alt="" width="400" height="364"><img class="l-navy" src="img/logo-navy.png" alt="" width="400" height="364"></a>
@@ -500,9 +551,9 @@ def pagina(slug, titel, oms, body):
 <div class="contour" data-contour aria-hidden="true">{contour("JG MOBILITY", "")}{contour("JG MOBILITY", "licht")}</div>
 <div class="onder"><div class="wrap"><nav aria-label="Juridisch">{menu(JURIDISCH)}<button type="button" data-open="cookiekeuze">Cookie-instellingen</button></nav><p>© 2026 JG Mobility, KvK 42042275, btw NL005450398B70</p><a class="fb" href="https://funnelbricks.com" target="_blank" rel="noopener">Powered by <img src="img/funnelbricks.svg" alt="" width="18" height="18">Funnelbricks</a></div></div></footer>
 {'' if slug == 'contact' else ZIJ}
-<section class="cookies" data-cookies aria-label="Cookies" hidden><h2>Mogen we de kaart en calculator laden?</h2><p>Die komen van Google en In Lease Auto's en kunnen cookies plaatsen. De rest van de site werkt ook zonder. <a href="cookies.html">Lees meer</a></p><div><button class="knop" type="button" data-keuze="alles">Alles toestaan</button><button class="knop" type="button" data-keuze="nodig">Alleen noodzakelijk</button><button class="tekst" type="button" data-open="cookiekeuze">Instellingen</button></div></section>
-<dialog class="cookiekeuze" id="cookiekeuze" aria-labelledby="ck"><h2 id="ck">Cookie-instellingen</h2><label><input type="checkbox" checked disabled><span><b>Noodzakelijk</b>Onthoudt je cookiekeuze. Staat altijd aan.</span></label><label><input type="checkbox" data-externe-inhoud><span><b>Externe inhoud</b>De kaart van Google Maps en de calculator van In Lease Auto's.</span></label><div><button class="knop" type="button" data-keuze="eigen">Keuze opslaan</button><button class="knop lijn" type="button" data-keuze="alles">Alles toestaan</button></div></dialog>
-<script src="site.js?v={VER}" defer></script></body></html>
+<section class="cookies" data-cookies aria-label="Cookies" hidden>{VRAAG} De rest van de site werkt ook zonder. <a href="cookies.html">Lees meer</a></p><div><button class="knop" type="button" data-keuze="alles">Alles toestaan</button><button class="knop" type="button" data-keuze="nodig">Alleen noodzakelijk</button><button class="tekst" type="button" data-open="cookiekeuze">Instellingen</button></div></section>
+<dialog class="cookiekeuze" id="cookiekeuze" aria-labelledby="ck"><h2 id="ck">Cookie-instellingen</h2><label><input type="checkbox" checked disabled><span><b>Noodzakelijk</b>Onthoudt je cookiekeuze. Staat altijd aan.</span></label><label><input type="checkbox" data-externe-inhoud><span><b>Externe inhoud</b>De kaart van Google Maps en de calculator van In Lease Auto's.</span></label>{STAT}<div><button class="knop" type="button" data-keuze="eigen">Keuze opslaan</button><button class="knop lijn" type="button" data-keuze="alles">Alles toestaan</button></div></dialog>
+<script src="site.js?v={VER}" defer></script>{'<script src="/_vercel/insights/script.js" defer></script>' if VOOR_LIVE else ""}</body></html>
 """
 
 
@@ -532,6 +583,40 @@ def versie(pad):
     return f"{pad}?v={hashlib.md5((ROOT / pad).read_bytes()).hexdigest()[:8]}"
 
 
+def live(html, web):
+    """Zet het ontwerp klaar in de website-repo: lib/site/ontwerp.json en public/site."""
+    naar = {**{s: p[0] for s, p in PAD.items()}, **ALLEEN_LIVE}
+
+    def om(h):
+        h = re.sub(r'(?<==")(?:img|video)/[^"?]+', lambda m: versie(m[0]), h)
+        h = re.sub(r'(href|action)="([\w-]+)\.html', lambda m: f'{m[1]}="{naar[m[2]]}', h)
+        return re.sub(r'(?<==")(?=(?:img|video|fonts)/|site\.js)', "/site/", h).replace(CSS, "<!--CSS-->")
+
+    uit = web / "public/site"
+    shutil.rmtree(uit, ignore_errors=True)
+    (uit / "img/auto").mkdir(parents=True)
+    for f in [*(ROOT / "img").glob("*.*"), *(p for p in (ROOT / "img/auto").glob("*.webp") if re.fullmatch(r"\d+(-los)?", p.stem))]:
+        shutil.copy2(f, uit / f.relative_to(ROOT))
+    for m in ("video", "fonts"):
+        shutil.copytree(ROOT / m, uit / m)
+    js = (ROOT / "site.js").read_text(encoding="utf8")
+    api = re.search(r"const API = .*;", js)[0]
+    js = js.replace(api, "const API = '/api/aanvraag';").replace("'img/", "'/site/img/").replace("'video/", "'/site/video/")
+    (uit / "site.js").write_text(js, encoding="utf8", newline="\n")
+    ontwerp = dict(
+        css=re.sub(r"url\((['\"]?)(?=fonts/|img/)", r"url(\1/site/", CSS), iconen={p.stem: icon(p.stem) for p in (ROOT / "icons").glob("*.svg")},
+        paginas={p[0]: dict(titel=p[1], oms=p[2], html=om(html[s])) for s, p in PAD.items()},
+        schil=om(pagina("schil", "", "", "<!--BODY-->")), autoschil=om(pagina(SLUG[24], "", "", "<!--BODY-->")),
+        reviews=om(reviewblok()), bus=om(BUS), plaat=om(plaat("k-auto", "Vul je kenteken in, je hoort binnen 24 uur een voorstel.", "Vraag voorstel aan", "inruilen", "<!--ID-->")),
+        plaatTaxatie=om(plaat("k-stad", "Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.", "Start taxatie")),
+        vragen=[[re.sub("<[^>]+>", "", t) for t in v] for _, l in FAQ for v in l], consignatieVragen=VRAGEN, apk=APK,
+        kaart={a["id"]: {**{k: a[k] for k in ("merk", "naam", "woord", "cqw")}, "beeld": om(f'="img/auto/{a["id"]}.webp"')[2:-1], "los": om(f'="img/auto/{a["id"]}-los.webp"')[2:-1]} for a in DATA["autos"] + KAART_LIVE},
+        detail={i: {k: d[k] for k in ("tekst", "opties", "bij", "sprint", "top", "fotos") if k in d} for i, d in {**DETAIL, **DETAIL_LIVE}.items()})
+    (web / "lib/site").mkdir(exist_ok=True)
+    (web / "lib/site/ontwerp.json").write_text(json.dumps(ontwerp, ensure_ascii=False, indent=1), encoding="utf8", newline="\n")
+    print("ontwerp klaargezet in", web)
+
+
 if __name__ == "__main__":
     assert (lease(5950), lease(11950), lease(4000)) == (111, 223, None), "leasebedrag wijkt af van de live site"
     html = {s: pagina(s, *p) for s, p in PAGINAS.items()}
@@ -550,8 +635,11 @@ if __name__ == "__main__":
             assert " required" in veld, f"{s}: naam en telefoon moeten verplicht zijn"
         assert h.count("<h1") == 1, f"{s}: niet precies één h1"
         for doel in re.findall(r'(?:href|src|action|poster)="(?!https?:|tel:|mailto:|#)([^"#?]+)', h):
-            assert doel in {f"{x}.html" for x in html} or (ROOT / doel).exists(), f"{s}: dode link {doel}"
+            assert doel.startswith("/_vercel") or doel in {f"{x}.html" for x in [*html, *(ALLEEN_LIVE if VOOR_LIVE else [])]} or (ROOT / doel).exists(), f"{s}: dode link {doel}"
     assert not re.search(r"border-radius:(?!0)", CSS), "JG wil vierkante hoeken"
+    if VOOR_LIVE:
+        live(html, Path(sys.argv[2]))
+        sys.exit()
     for s, h in html.items():
         h = re.sub(r'(?<==")(?:img|video)/[^"?]+', lambda m: versie(m[0]), h)
         (ROOT / f"{s}.html").write_text(h, encoding="utf8", newline="\n")

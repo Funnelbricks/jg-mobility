@@ -126,17 +126,38 @@ if (typeof document !== 'undefined') {
     });
     $('[data-externe-inhoud]').checked = extern;
   };
-  const kies = (extern) => {
-    try { localStorage.setItem('jg-cookies', JSON.stringify({ v: 1, op: Date.now(), extern })); } catch { /* prive-venster: keuze geldt voor deze pagina */ }
+  // Google Analytics staat alleen op de live site en laadt pas na toestemming.
+  const ga = document.body.dataset.ga, vinkStat = $('[data-statistiek]');
+  const meet = (aan) => {
+    if (vinkStat) vinkStat.checked = aan;
+    if (!ga) return;
+    window[`ga-disable-${ga}`] = !aan;
+    if (!aan) {
+      document.cookie.split('; ').map((c) => c.split('=')[0]).filter((n) => n.startsWith('_ga')).forEach((n) => ['', `;domain=.${location.hostname.replace(/^www\./, '')}`].forEach((d) => { document.cookie = `${n}=;path=/;max-age=0${d}`; }));
+      return;
+    }
+    if (window.gtag) return;
+    window.dataLayer = [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ga);
+    const s = document.createElement('script');
+    s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`;
+    document.head.append(s);
+  };
+  const kies = (extern, stat) => {
+    try { localStorage.setItem('jg-cookies', JSON.stringify({ v: 1, op: Date.now(), extern, stat })); } catch { /* prive-venster: keuze geldt voor deze pagina */ }
     pasToe(extern);
+    meet(stat);
     $('[data-cookies]').hidden = true;
     $('#cookiekeuze').close();
   };
   const eerder = leesKeuze();
   pasToe(Boolean(eerder && eerder.extern));
+  meet(Boolean(eerder && eerder.stat));
   $('[data-cookies]').hidden = Boolean(eerder);
-  $$('[data-keuze]').forEach((b) => b.addEventListener('click', () => kies(b.dataset.keuze === 'eigen' ? $('[data-externe-inhoud]').checked : b.dataset.keuze === 'alles')));
-  $$('[data-sta-toe]').forEach((b) => b.addEventListener('click', () => kies(true)));
+  $$('[data-keuze]').forEach((b) => b.addEventListener('click', () => b.dataset.keuze === 'eigen' ? kies($('[data-externe-inhoud]').checked, Boolean(vinkStat && vinkStat.checked)) : kies(b.dataset.keuze === 'alles', b.dataset.keuze === 'alles')));
+  $$('[data-sta-toe]').forEach((b) => b.addEventListener('click', () => kies(true, Boolean(vinkStat && vinkStat.checked))));
 
   const contour = $('[data-contour]');
   $('.voet').addEventListener('pointermove', (e) => {
