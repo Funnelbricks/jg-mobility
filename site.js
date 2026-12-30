@@ -13,13 +13,18 @@ function autoPast(auto, filters) {
   return filters.every(({ sleutel, waarde, tot }) => !waarde || (tot ? Number(auto[sleutel]) <= Number(waarde) : auto[sleutel] === waarde));
 }
 
+/** Minstens 10 cijfers, dus 06-nummers, vaste nummers en +31 of +32 mogen allemaal. */
+function telefoonCompleet(nummer) {
+  return nummer.replace(/\D/g, '').length >= 10;
+}
+
 /** Zelfde regels als de planner op de live site: van morgen tot 60 dagen vooruit, niet op zondag. */
 function dagVrij(dag, vandaag) {
   const plus = (n) => new Date(vandaag.getFullYear(), vandaag.getMonth(), vandaag.getDate() + n);
   return dag >= plus(1) && dag <= plus(60) && dag.getDay() !== 0;
 }
 
-if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst, dagVrij, autoPast };
+if (typeof module !== 'undefined') module.exports = { kentekenNetjes, berichtTekst, dagVrij, autoPast, telefoonCompleet };
 
 if (typeof document !== 'undefined') {
   const $ = (s, r = document) => r.querySelector(s);
@@ -440,13 +445,13 @@ if (typeof document !== 'undefined') {
       const leeg = $$('[required]', deel).filter((v) => {
         if (v.matches(':disabled') || gehad.has(v.name)) return false;
         gehad.add(v.name);
-        const mis = v.type === 'radio' ? !$$('input', f).some((r) => r.name === v.name && r.checked) : !v.value.trim();
+        const mis = v.type === 'radio' ? !$$('input', f).some((r) => r.name === v.name && r.checked) : v.type === 'tel' ? !telefoonCompleet(v.value) : !v.value.trim();
         if (v.type !== 'radio') v.setAttribute('aria-invalid', mis);
         return mis;
       });
       fout.hidden = !leeg.length;
       if (!leeg.length) return true;
-      fout.textContent = `Vul nog in: ${leeg.map((v) => v.dataset.label.toLowerCase()).join(', ')}.`;
+      fout.textContent = `Vul nog in: ${leeg.map((v) => (v.type === 'tel' ? 'volledig telefoonnummer' : v.dataset.label.toLowerCase())).join(', ')}.`;
       const eerste = leeg.find((v) => v.offsetParent) || leeg[0];
       eerste.focus({ preventScroll: true });
       eerste.closest('fieldset').scrollIntoView({ block: 'nearest' });

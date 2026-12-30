@@ -125,8 +125,8 @@ def kentekenveld():
 
 
 BEREIK = """<fieldset><legend>Hoe bereiken we je?</legend><div class="velden">
-<div><label for="naam">Naam</label><input id="naam" name="naam" autocomplete="name" data-label="Naam" required></div>
-<div><label for="tel">Telefoonnummer</label><input id="tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>"""
+<div><label for="naam">Naam <small>verplicht</small></label><input id="naam" name="naam" autocomplete="name" data-label="Naam" required></div>
+<div><label for="tel">Telefoonnummer <small>verplicht</small></label><input id="tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>"""
 
 
 def formulier(opening, velden, knop, noot):
@@ -393,7 +393,7 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 {VOLG}</section>
 <section class="lease"><div class="wrap enkel"><h2>Handig om mee te nemen</h2><dl class="uitleg"><div><dt>Voor een proefrit</dt><dd>Je geldige rijbewijs.</dd></div><div><dt>Voor een taxatie of inruil</dt><dd>De auto zelf, het kentekenbewijs, de onderhoudsboekjes en alle sleutels.</dd></div></dl></div></section>
 <section class="wrap tweeluik" id="vraag"><div><h2>Alleen een vraag?</h2><p class="lede">Je krijgt binnen 24 uur antwoord. Misschien staat het al bij de <a href="veelgestelde-vragen.html">veelgestelde vragen</a>.</p></div>
-{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam</label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer</label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
+{formulier("Hoi Jimi, ik heb een vraag.", """<fieldset><legend>Wat wil je weten?</legend><label for="v-vraag">Je vraag</label><textarea id="v-vraag" name="vraag" rows="5" data-label="Vraag" required></textarea><div class="velden"><div><label for="v-naam">Naam <small>verplicht</small></label><input id="v-naam" name="naam" autocomplete="name" data-label="Naam" required></div><div><label for="v-tel">Telefoonnummer <small>verplicht</small></label><input id="v-tel" name="tel" type="tel" autocomplete="tel" data-label="Telefoon" required></div></div></fieldset>""", "Controleer je vraag", "Je stuurt je vraag via WhatsApp of e-mail.")}</section>"""
 
 # Gegevens per auto: RDW-register (december 2026). Sprint en topsnelheid: fabrieksopgave via AutoWeek (Fiat) en Autowereld (Seat).
 # De omschrijving van de Fiat op de live site hoort bij een andere (elektrische) uitvoering en is hier niet gebruikt.
@@ -517,6 +517,8 @@ if __name__ == "__main__":
         for doel in re.findall(r'data-open="([\w-]+)"', h):
             assert f'<dialog class="' in h and f'id="{doel}"' in h, f"{s}: knop zonder venster {doel}"
         assert "<iframe" not in h, f"{s}: externe inhoud mag pas na toestemming laden"
+        for veld in re.findall(r'<input[^>]*name="(?:naam|tel)"[^>]*>', h):
+            assert " required" in veld, f"{s}: naam en telefoon moeten verplicht zijn"
         assert h.count("<h1") == 1, f"{s}: niet precies één h1"
         for doel in re.findall(r'(?:href|src|action|poster)="(?!https?:|tel:|mailto:|#)([^"#?]+)', h):
             assert doel in {f"{x}.html" for x in html} or (ROOT / doel).exists(), f"{s}: dode link {doel}"
