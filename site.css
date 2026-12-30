@@ -172,7 +172,7 @@ main{display:block;padding-top:76px}.op-hero main{padding-top:0}
 /* Leasen, vragen, reviews, privacy */
 .blok .lede+.knop{margin-top:28px}.naar-voet{margin-top:clamp(72px,9vw,144px);border-bottom:1px solid #1d3159}
 @media (min-width:1101px){.raster{grid-template-columns:repeat(5,1fr)!important}}
-.calc{display:block;width:100%;height:1130px;border:0;background:var(--muur)}.calc+.klein{margin-top:12px}
+.calc{display:block;width:100%;height:1200px;border:0;background:var(--muur)}.calc+.klein{margin-top:12px}
 .lease .wrap.enkel{display:block}.uitleg{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,3vw,48px) clamp(32px,6vw,112px);margin-top:clamp(28px,3vw,48px)}.uitleg dt{font-size:clamp(20px,1.6vw,25px);font-weight:700;font-stretch:112%;letter-spacing:-.02em}.uitleg dd{margin:8px 0 0;color:var(--grijs);max-width:56ch}
 .stappen.n3{grid-template-columns:repeat(3,1fr)}.navy .stappen li{border-color:#fff}.navy .stappen p{color:#c3cbdb}
 .faq{padding-bottom:clamp(72px,9vw,144px)}.faq .vragen{padding-top:clamp(36px,4vw,64px)}.faq h2{font-size:clamp(26px,2.5vw,38px)}.lede a,.lees a{text-decoration:underline;text-underline-offset:4px}
