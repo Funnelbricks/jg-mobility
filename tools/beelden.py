@@ -66,6 +66,4 @@ Image.open(P / 'Favicon.png').save(UIT / 'favicon.png')
 Path('data.json').write_text(json.dumps(dict(autos=data, verkocht_totaal=sum(bool(a.get('verkocht')) for a in autos.values())), ensure_ascii=False, indent=1), encoding='utf8')
 print(alfa.size, [(d['woord'], d['cqw']) for d in data])
 bus = Image.open('C:/Users/Gebruiker/OneDrive - Q4S/Documenten/Opdrachten/Funnelbricks/Projecten/JG Mobility/Afbeeldingen/ford-transit-custom.png').convert('RGB')
-vak = (0, 205, 1448, 995)  # bovenkant eraf, net genoeg muur voor het woord achter de bus
-bewaar(bus.crop(vak), 'bus.webp', 86)
-bewaar(Image.open(BRON / 'ford-los.png').crop(vak), 'bus-los.webp', 86)  # uitsnede met rembg isnet-general-use
+bewaar(bus.crop((190, 236, 1190, 1086)), 'bus.webp', 88)  # hoger dan het vak, zodat de bus ook op een smalle laptop heel in beeld blijft

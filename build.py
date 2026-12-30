@@ -1,4 +1,5 @@
 """Voorproefje nieuwe JG Mobility-site. Inhoud hier aanpassen, dan `python build.py`, daarna de HTML committen."""
+import functools
 import hashlib
 import json
 import re
@@ -229,10 +230,10 @@ BUSSEN = [
     ("Vito", "Mercedes-Benz", "Voor monteurs en hoveniers in de stad. Parkeert makkelijk."),
 ]
 BUSRIJEN = "".join(f'<li><a href="zoekopdracht.html?model={quote(f"{merk} {m}")}"><b>{m}</b><span>{t}</span>{icon("arrow-right")}</a></li>' for m, merk, t in BUSSEN)
-BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="breed"><img src="img/bus.webp" alt="Zwarte Ford Transit Custom in de studio" width="1448" height="790" loading="lazy">
-<span class="woord" style="--g:16.8cqw" aria-hidden="true">WERKBUS</span><img class="los" src="img/bus-los.webp" alt="" width="1448" height="790" loading="lazy"></div>
-<div class="navy buskop"><div class="wrap"><h2>Gespecialiseerd in bedrijfswagens</h2><div><p class="lede">Je bus moet elke dag voor je klaarstaan. Jimi helpt je aan een bedrijfswagen die past bij je werk, je lading en je budget.</p><div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfswagen. Dit heb ik nodig: "), "knop lijn")}</div></div>
-<div class="busplus"><dl><div><dt>Btw terugvragen</dt><dd>Koop je een btw-bus voor je bedrijf, dan kun je de btw meestal terugvragen.</dd></div><div><dt>Betalen per maand</dt><dd>Met financial lease houd je geld over voor je werk. Meestal heb je binnen 24 uur uitslag. <a href="leasen.html">Bekijk leasen</a></dd></div><div><dt>Oude bus inruilen</dt><dd>De waarde gaat direct van je volgende bus af. <a href="inruilen.html">Vraag een voorstel aan</a></dd></div></dl></div></div></div>
+BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busduo"><div><h2>Gespecialiseerd in bedrijfswagens</h2><p class="lede">Je bus moet elke dag voor je klaarstaan. Jimi helpt je aan een bedrijfswagen die past bij je werk, je lading en je budget.</p>
+<ul class="vink"><li>{icon("check")}Btw meestal terug te vragen bij een btw-bus</li><li>{icon("check")}<a href="leasen.html">Betalen per maand met financial lease</a></li><li>{icon("check")}<a href="inruilen.html">Je oude bus direct inruilen</a></li></ul>
+<div class="knoppen">{link("Laat Jimi je bus zoeken", "zoekopdracht.html", "knop wit")}{link("App je wensen", wa("Hoi Jimi, ik zoek een bedrijfswagen. Dit heb ik nodig: "), "knop lijn")}</div></div>
+<img src="img/bus.webp" alt="Zwarte Ford Transit Custom in de studio" width="1000" height="850" loading="lazy"></div>
 <div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div></div></section>"""
 
 INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload="none" poster="img/hero.jpg" data-hero aria-hidden="true"></video>
@@ -511,6 +512,12 @@ PAGINAS = {
     **{SLUG[a["id"]]: (f"{a['merk']} {a['naam']} uit {a['jaar']}", f"{a['merk']} {a['naam']}, {getal(a['km'])} km, € {getal(a['prijs'])}.", autopagina(a)) for a in TE_KOOP},
 }
 
+@functools.cache
+def versie(pad):
+    """Plakt een vingerafdruk achter een bestand, zodat een browser na een wijziging nooit een oude foto toont."""
+    return f"{pad}?v={hashlib.md5((ROOT / pad).read_bytes()).hexdigest()[:8]}"
+
+
 if __name__ == "__main__":
     assert (lease(5950), lease(11950), lease(4000)) == (111, 223, None), "leasebedrag wijkt af van de live site"
     html = {s: pagina(s, *p) for s, p in PAGINAS.items()}
@@ -532,6 +539,7 @@ if __name__ == "__main__":
             assert doel in {f"{x}.html" for x in html} or (ROOT / doel).exists(), f"{s}: dode link {doel}"
     assert not re.search(r"border-radius:(?!0)", CSS), "JG wil vierkante hoeken"
     for s, h in html.items():
+        h = re.sub(r'(?<==")(?:img|video)/[^"?]+', lambda m: versie(m[0]), h)
         (ROOT / f"{s}.html").write_text(h, encoding="utf8", newline="\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf8", newline="\n")
     print(len(html), "pagina's gebouwd")
