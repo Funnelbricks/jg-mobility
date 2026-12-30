@@ -55,7 +55,16 @@ if (typeof document !== 'undefined') {
     const open = e.target.closest('[data-open]');
     if (open) {
       $$('dialog[open]').forEach((d) => d.close());
-      $('#' + open.dataset.open).showModal();
+      const venster = $('#' + open.dataset.open);
+      // De menuknop kleurt eerst vanaf het klikpunt blauw, dan schuift het menu erin.
+      if (open.matches('.menuknop') && !rustig) {
+        const r = open.getBoundingClientRect();
+        open.style.setProperty('--x', `${e.detail ? e.clientX - r.left : r.width / 2}px`);
+        open.style.setProperty('--y', `${e.detail ? e.clientY - r.top : r.height / 2}px`);
+        open.classList.add('open');
+        venster.addEventListener('close', () => open.classList.remove('open'), { once: true });
+        setTimeout(() => { if (!venster.open) venster.showModal(); }, 320);
+      } else venster.showModal();
       return;
     }
     if (e.target.closest('[data-dicht]')) { e.target.closest('dialog').close(); return; }
@@ -103,44 +112,9 @@ if (typeof document !== 'undefined') {
     contour.style.setProperty('--y', `${e.clientY - r.top}px`);
   }, { passive: true });
 
-  // Autopagina: acht foto's rondom. Slepen, pijltjes of knoppen draaien de auto.
   const podium = $('[data-podium]');
   if (podium) {
-    const draai = $('[data-draai]', podium), standen = $$('.stand', draai);
-    let nu = 0, zelf = false;
-    const toon = (n) => {
-      nu = (n + standen.length) % standen.length;
-      standen.forEach((s, i) => s.classList.toggle('nu', i === nu));
-    };
-    const klaar = Promise.all($$('img[data-src]', draai).map((img) => { img.src = img.dataset.src; return img.decode().catch(() => {}); }));
-    const bedien = (n) => { zelf = true; podium.classList.remove('draait'); toon(n); };
-    let start = null;
-    draai.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
-      start = { x: e.clientX, n: nu };
-      draai.setPointerCapture(e.pointerId);
-    });
-    draai.addEventListener('pointermove', (e) => {
-      if (start) { const stap = Math.round((start.x - e.clientX) / Math.max(40, draai.clientWidth / 14)); if (stap || zelf) bedien(start.n + stap); }
-    });
-    ['pointerup', 'pointercancel'].forEach((t) => draai.addEventListener(t, () => { start = null; }));
-    draai.addEventListener('keydown', (e) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (d) { e.preventDefault(); bedien(nu + d); }
-    });
-    $$('[data-draai-stap]', draai).forEach((b) => b.addEventListener('click', () => bedien(nu + Number(b.dataset.draaiStap))));
     if (!rustig) {
-      // Binnenkomst: een rondje dat uitloopt, daarna schuift de naam achter de auto.
-      klaar.then(() => {
-        if (zelf) return;
-        podium.classList.add('draait');
-        const stap = (n) => {
-          if (zelf) return;
-          toon(n);
-          if (n < standen.length) setTimeout(stap, 170 + n * 30, n + 1); else podium.classList.remove('draait');
-        };
-        stap(1);
-      });
       $$('[data-tel]', podium).forEach((b) => {
         const eind = Number(b.dataset.tel), cijfers = b.dataset.tel.includes('.') ? 1 : 0, t0 = performance.now() + 500;
         const tel = (t) => {

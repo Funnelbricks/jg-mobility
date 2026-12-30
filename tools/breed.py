@@ -1,5 +1,5 @@
-"""Eenmalig: draaiplateau (8 standen per auto) en de contourtekst voor de footer.
-Draaien: uv run --with pillow --with fonttools --with brotli --with skia-pathops python tools/draai.py <map met src/ en spin/>"""
+"""Eenmalig: brede studiofoto per auto en de contourtekst voor de footer.
+Draaien: uv run --with pillow --with fonttools --with brotli --with skia-pathops python tools/breed.py <map met src/>"""
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageFilter
@@ -11,7 +11,6 @@ from fontTools.ttLib.removeOverlaps import removeOverlaps
 from fontTools.varLib.instancer import instantiateVariableFont
 
 BRON = Path(sys.argv[1])
-VOLGORDE = {24: (0, 11, 9, 7, 13, 5, 4, 2), 25: (0, 11, 10, 8, 13, 6, 4, 2)}  # schuin voor, dan een rondje
 B, H, RAND, TOP = 1448, 1000, 290, 60
 
 
@@ -32,13 +31,9 @@ def verbreed(foto):
     return uit
 
 
-for auto, standen in VOLGORDE.items():
-    for n, k in enumerate(standen):
-        vak = (0, TOP, B, TOP + H)
-        verbreed(Image.open(BRON / f"src/{auto}-{k:02}.img").convert("RGB").crop(vak)).save(f"img/auto/{auto}-d{n}.webp", quality=80, method=6)
-        los = Image.new("RGBA", (B + 2 * RAND, H))
-        los.paste(Image.open(BRON / f"spin/{auto}-{k:02}.png").crop(vak), (RAND, 0))
-        los.save(f"img/auto/{auto}-d{n}-los.webp", quality=80, method=6)
+for auto in (24, 25):
+    foto = Image.open(BRON / f"src/{auto}-00.img").convert("RGB").crop((0, TOP, B, TOP + H))
+    verbreed(foto).save(f"img/auto/{auto}-d0.webp", quality=80, method=6)
 
 font = instantiateVariableFont(TTFont("fonts/archivo.woff2"), {"wght": 800, "wdth": 62})
 glyf, cmap = font.getGlyphSet(), font.getBestCmap()

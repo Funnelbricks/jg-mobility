@@ -54,11 +54,8 @@ def wa(tekst):
 
 
 def toneel(a, eager=False):
-    """Foto, daarop het woord, daarop dezelfde auto uitgesneden: het woord staat achter de auto."""
     lui = "" if eager else ' loading="lazy"'
-    return f"""<div class="toneel"><img src="img/auto/{a['id']}.webp" alt="{a['merk']} {a['naam']} uit {a['jaar']}" width="1200" height="900"{lui}>
-<span class="woord" style="--g:{a['cqw']}cqw" aria-hidden="true">{a['woord']}</span>
-<img class="los" src="img/auto/{a['id']}-los.webp" alt="" width="1200" height="900"{lui}></div>"""
+    return f'<div class="toneel"><img src="img/auto/{a["id"]}.webp" alt="{a["merk"]} {a["naam"]} uit {a["jaar"]}" width="1200" height="900"{lui}></div>'
 
 
 def koopkaart(a, eager=False):
@@ -384,14 +381,12 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 DETAIL = {
     24: dict(kenteken="Z-624-HP", pk=70, sprint=13.8, top=167,
              tekst=["Klein genoeg voor elke parkeerplek, met een stoffen dak dat open kan zodra de zon schijnt.", "Deze 500C is de Dolcevita-uitvoering met CarPlay, navigatie en airco. De benzinemotor krijgt hulp van een kleine elektromotor. Die laadt zichzelf op, dus je hebt geen stekker nodig.", "De boekjes en 2 sleutels zijn aanwezig."],
-             hoofdstukken=[("01", "Stap in.", "Lichte stoelen, een ronde teller recht voor je en een dashboard in de kleur van de auto."), ("14", "Dak open.", "Het stoffen dak vouwt naar achteren. De rest is buitenlucht."), ("15", "Klep open.", "Tassen erin en wegwezen.")],
              specs=[[("Carrosserie", "Cabrio"), ("Kleur", "Grijs"), ("Kilometerstand", "41.049 km"), ("Eerste toelating", "28-04-2022"), ("APK tot", "25-06-2028"), ("Btw of marge", "Marge")],
                     [("Vermogen", "51,5 kW (70 pk)"), ("Brandstof", "Benzine, mild hybrid"), ("Transmissie", "Handgeschakeld"), ("Cilinders", "3"), ("Cilinderinhoud", "999 cc"), ("CO2-uitstoot", "108 g/km (WLTP)")],
                     [("Zitplaatsen", "4"), ("Lengte", "357 cm"), ("Breedte", "163 cm"), ("Rijklaar gewicht", "1.076 kg"), ("Maximaal gewicht", "1.338 kg"), ("Tellerstand RDW", "Geen oordeel")]],
              opties=[("Buitenkant", ["Stoffen dak", "Lichtmetalen velgen"]), ("Binnenkant", ["Airco", "Stuurwiel met knoppen"]), ("Techniek", ["Navigatie", "Apple CarPlay"])]),
     25: dict(kenteken="HL-574-V", pk=116, sprint=9.8, top=202,
              tekst=["Een ruime stationwagen met een zuinige turbomotor, voor wie veel meeneemt en ver rijdt.", "Je hebt navigatie, CarPlay, climate control en cruise control. Hij staat op 16 inch lichtmetalen velgen.", "De boekjes en 2 sleutels zijn aanwezig."],
-             hoofdstukken=[("01", "Stap in.", "Leren stuurwiel, navigatie en cruise control. Klaar voor de lange stukken."), ("12", "Klep open.", "Een stationwagen zoals het hoort: grote klep, brede opening."), ("14", "Ski's mee.", "Het luik in de achterbank gaat open voor lange spullen. De bank klapt ook in delen neer.")],
              specs=[[("Carrosserie", "Stationwagen"), ("Kleur", "Grijs"), ("Kilometerstand", "201.578 km"), ("Eerste toelating", "01-03-2016"), ("APK tot", "08-05-2027"), ("Btw of marge", "Marge")],
                     [("Vermogen", "85 kW (116 pk)"), ("Brandstof", "Benzine"), ("Transmissie", "Handgeschakeld"), ("Cilinders", "3"), ("Cilinderinhoud", "999 cc"), ("Verbruik", "4,3 l/100 km (NEDC)")],
                     [("Zitplaatsen", "5"), ("Lengte", "454 cm"), ("Rijklaar gewicht", "1.236 kg"), ("Trekgewicht geremd", "1.000 kg"), ("Energielabel", "A"), ("Tellerstand RDW", "Logisch")]],
@@ -407,36 +402,25 @@ def meter(waarde, schaal, eenheid):
     return f'<div class="meter" role="img" aria-label="{tekst} {eenheid}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" pathLength="100"/><circle class="w" cx="50" cy="50" r="45" pathLength="100" style="--v:{waarde / schaal * 75:.1f}"/></svg><p aria-hidden="true"><b data-tel="{waarde}">{tekst}</b><span>{eenheid}</span></p></div>'
 
 
-def tabbladen(items):
-    knoppen = "".join(f'<button type="button" role="tab" id="t-{k}" aria-controls="p-{k}" aria-selected="{"false" if n else "true"}" tabindex="{-1 if n else 0}">{t}</button>' for n, (k, t, _) in enumerate(items))
-    panelen = "".join(f'<div role="tabpanel" id="p-{k}" aria-labelledby="t-{k}"{" hidden" if n else ""}>{h}</div>' for n, (k, _, h) in enumerate(items))
-    return f'<div class="tabs" data-tabs><div class="tabrij" role="tablist" aria-label="Alles over deze auto">{knoppen}</div>{panelen}</div>'
-
-
-
-
 def autopagina(a):
     d, i, n = DETAIL[a["id"]], a["id"], 17
     volledig = f"{a['merk']} {a['naam']}"
     afspraak = f"contact.html?auto={i}#afspraak"
     alt = lambda k: f"{volledig}, foto {k + 1} van {n}"
-    lagen = "".join(f'<div class="stand{"" if k else " nu"}">' + (f'<img src="img/auto/{i}-d0.webp" alt="{volledig} in de studio" width="2028" height="1000" fetchpriority="high"><img class="los" src="img/auto/{i}-d0-los.webp" alt="" width="2028" height="1000">' if k == 0 else f'<img data-src="img/auto/{i}-d{k}.webp" alt="" width="2028" height="1000"><img class="los" data-src="img/auto/{i}-d{k}-los.webp" alt="" width="2028" height="1000">') + "</div>" for k in range(8))
-    hoofdstukken = "".join(f'<section class="hoofdstuk"><img src="img/auto/{i}-{k}.webp" alt="{alt(int(k))}" width="1400" height="1050" loading="lazy"><div class="wrap"><h2>{t}</h2><p>{p}</p></div></section>' for k, t, p in d["hoofdstukken"])
     fotos = "".join(f'<li><img src="img/auto/{i}-{k:02}.webp" alt="{alt(k)}" width="1400" height="1050" loading="lazy"></li>' for k in range(n))
     mini = "".join(f'<button type="button" aria-label="Toon foto {k + 1}"><img src="img/auto/{i}-{k:02}-s.webp" alt="" width="240" height="180" loading="lazy"></button>' for k in range(n))
     mozaiek = "".join(f'<button type="button" data-open="fotos" data-foto="{k}" aria-label="Open foto {k + 1} groot"><img src="img/auto/{i}-{k:02}.webp" alt="" width="1400" height="1050" loading="lazy"></button>' for k in MOZAIEK[i])
     specs = '<div class="specs">' + "".join("<dl>" + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in kolom) + "</dl>" for kolom in d["specs"]) + f'</div><p class="klein">Gegevens uit het register van de RDW voor kenteken {d["kenteken"]}. Sprint en topsnelheid zijn fabrieksopgaven.</p>'
     beschrijving = '<div class="beschrijving">' + "".join(f"<p>{p}</p>" for p in d["tekst"]) + "</div>"
-    opties = '<div class="opties">' + "".join(f"<div><h3>{t}</h3><ul>" + "".join(f"<li>{icon('check')}{o}</li>" for o in l) + "</ul></div>" for t, l in d["opties"]) + "</div>"
+    opties = '<div class="opties">' + "".join(f"<div><h4>{t}</h4><ul>" + "".join(f"<li>{icon('check')}{o}</li>" for o in l) + "</ul></div>" for t, l in d["opties"]) + "</div>"
     financieren = f'<div class="financ"><p class="bedrag"><b>€ {lease(a["prijs"])}</b> per maand</p><p>Zakelijke lease over 72 maanden, zonder aanbetaling en met een slottermijn van € {getal(round(a["prijs"] * .15))}. Dit is een indicatie. In de meeste gevallen heb je binnen 24 uur uitslag.</p><div class="knoppen">{link("Reken zelf verder", "leasen.html")}{link("Bespreek het met Jimi", "contact.html?soort=leasen&amp;auto=" + str(i) + "#afspraak", "knop lijn")}</div></div>'
     ander = next(b for b in TE_KOOP if b["id"] != i)
-    return f"""<section class="podium" data-podium><div class="draai" data-draai role="group" aria-label="Draai de {volledig} rond" tabindex="0">{lagen}<span class="woord" aria-hidden="true">{a['woord']}</span>
-<div class="draaiknoppen"><button type="button" data-draai-stap="-1" aria-label="Draai naar links">{icon('caret-left')}</button><span>{icon('arrows-clockwise')}Sleep om te draaien</span><button type="button" data-draai-stap="1" aria-label="Draai naar rechts">{icon('caret-right')}</button></div></div>
+    return f"""<section class="podium" data-podium><img class="podiumfoto" src="img/auto/{i}-d0.webp" alt="{volledig} in de studio" width="2028" height="1000" fetchpriority="high">
 <div class="dash"><div class="dash-naam"><h1>{volledig}</h1><p>{a['jaar']}, {getal(a['km'])} km, {a['bak'].lower()}</p></div>
 <div class="meters">{meter(d['pk'], 200, 'pk')}{meter(d['sprint'], 20, 'sec 0-100')}{meter(d['top'], 240, 'km/u')}</div>
 <div class="tegels"><p><span>Verkoopprijs</span><b>€ {getal(a['prijs'])}</b></p><p><span>Lease per maand</span><b>€ {lease(a['prijs'])}</b></p></div>{link('Plan een proefrit', afspraak, 'knop wit')}</div></section>
-<div class="reis">{hoofdstukken}</div>
-<section class="wrap blok"><h2>Alles over deze auto</h2>{tabbladen([("specs", "Specificaties", specs), ("beschrijving", "Beschrijving", beschrijving), ("opties", "Opties", opties), ("financieren", "Financieren", financieren)])}</section>
+<section class="wrap blok autoinfo"><h2>Alles over deze auto</h2><div class="autokort">{beschrijving}{financieren}</div>
+<h3>Specificaties</h3>{specs}<h3>Opties</h3>{opties}</section>
 <section class="wrap mozaiek" aria-label="Foto's">{mozaiek}<button class="knop wit" type="button" data-open="fotos" data-foto="0">{icon('images')}Alle {n} foto's</button></section>
 <section class="wrap belbalk"><h2>Vraag het Jimi</h2><div>{link('Auto inruilen', f'inruilen.html?auto={i}', 'knop wit')}<a href="mailto:info@jgmobility.nl?subject={quote(volledig)}">{icon('envelope-simple')}info@jgmobility.nl</a><a href="{TEL}">{icon('phone')}{TEL_TXT}</a><a href="{wa(f'Hoi Jimi, ik heb een vraag over de {volledig}.')}" target="_blank" rel="noopener">{icon('whatsapp-logo')}WhatsApp</a></div></section>
 {reviewblok()}
@@ -452,7 +436,7 @@ ZIJ = f"""<nav class="zij" aria-label="Direct contact"><a href="{WA}" target="_b
 
 def pagina(slug, titel, oms, body):
     menu = lambda lijst: "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}>{t}</a>' for s, t in lijst)
-    nav = menu([("index", "Home")] + NAV)
+    nav = "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}><span data-t="{t}">{t}</span></a>' for s, t in [("index", "Home")] + NAV)
     hero = slug == "index"
     slot = "" if slug in ("contact", "taxatie", "inruilen", "zoekopdracht", "leasen", "verkocht", *(k for k, _ in JURIDISCH)) else f'<div class="wrap slot"><p>Even overleggen met Jimi?</p>{link("Maak een afspraak", "contact.html#afspraak", "knop wit")}</div>'
     return f"""<!doctype html>
@@ -461,7 +445,7 @@ def pagina(slug, titel, oms, body):
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style></head><body class="{'op-hero' if hero else 'op-auto' if slug in SLUG.values() else ''}"><a class="skip" href="#inhoud">Naar de inhoud</a><div id="wacht"></div>
 <header class="bar"><a class="logo" href="index.html" aria-label="JG Mobility, naar home"><img class="l-wit" src="img/logo-wit.png" alt="" width="400" height="364"><img class="l-navy" src="img/logo-navy.png" alt="" width="400" height="364"></a>
-<a class="knop kopknop wisser" href="aanbod.html"{' aria-current="page"' if slug == 'aanbod' else ''}>Aanbod</a><button class="knop kopknop" type="button" data-open="menu" aria-haspopup="dialog">Menu{icon('list')}</button></header>
+<a class="knop kopknop wisser" href="aanbod.html"{' aria-current="page"' if slug == 'aanbod' else ''}>Aanbod</a><button class="knop kopknop wisser menuknop" type="button" data-open="menu" aria-haspopup="dialog">Menu{icon('list')}</button></header>
 <dialog class="menu" id="menu" aria-label="Menu"><button class="knop wit kopknop" type="button" data-dicht>Sluit{icon('x')}</button><nav aria-label="Hoofdmenu">{nav}</nav><div class="menu-onder">{SOCIAAL}<button type="button" class="tekst" data-open="cookiekeuze">Cookie-instellingen</button></div></dialog>
 <main id="inhoud">{body}</main>
 <footer class="voet">{slot}<div class="wrap voet-g"><div class="voet-merk"><img src="img/logo-wit.png" alt="JG Mobility" width="400" height="364" loading="lazy"><p>Bedrijfswagens en geselecteerde occasions. Eén aanspreekpunt, van eerste vraag tot sleutel.</p>{SOCIAAL}</div>
