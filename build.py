@@ -177,7 +177,7 @@ HONING = '<input class="honing" name="website" tabindex="-1" autocomplete="off" 
 
 def melding(knop):
     """Onder elk formulier: wat er mist, hoe ver het versturen is, en WhatsApp als het echt niet lukt."""
-    return f'''{HONING}<p class="fout" role="alert" hidden></p>{knop}<a class="knop lijn nood" data-nood target="_blank" rel="noopener" hidden>{icon("whatsapp-logo")}Stuur via WhatsApp</a><p class="klein" data-stand role="status" hidden></p>'''
+    return f'''{HONING}<p class="fout" role="alert" hidden></p>{knop}<a class="knop lijn nood" href="{WA}" data-nood target="_blank" rel="noopener" hidden>{icon("whatsapp-logo")}Stuur via WhatsApp</a><p class="klein" data-stand role="status" hidden></p>'''
 
 
 def ontvangen(titel, tekst):
