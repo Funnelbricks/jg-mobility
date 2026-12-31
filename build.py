@@ -20,7 +20,7 @@ LIVE = "https://www.jgmobility.nl"
 VOOR_LIVE = "live" in sys.argv
 # Pagina -> (adres, titel, omschrijving) op jgmobility.nl. Adressen die Google al kent blijven zoals ze zijn.
 PAD = {
-    "index": ("/", "Bedrijfswagens en occasions in Barendrecht | JG Mobility", "Bedrijfswagen of occasion kopen in Barendrecht? Bekijk het aanbod van JG Mobility, ruil je auto in of laat hem verkopen. Eén vast aanspreekpunt, vlak bij Rotterdam."),
+    "index": ("/", "Autobedrijf Barendrecht: bedrijfswagens & occasions | JG Mobility", "Autobedrijf in Barendrecht voor bedrijfswagens en occasions. Koop, ruil in of verkoop je auto bij JG Mobility. Eén vast aanspreekpunt, vlak bij Rotterdam."),
     "aanbod": ("/aanbod", "Occasions en bedrijfswagens te koop in Barendrecht | JG Mobility", "Bekijk alle occasions en bedrijfswagens die nu te koop staan bij JG Mobility in Barendrecht. Inruil mogelijk, zakelijke lease en een proefrit op afspraak."),
     "taxatie": ("/diensten/inkoop-taxatie", "Auto verkopen in Barendrecht: gratis taxatie | JG Mobility", "Wat is je auto waard? Vul je kenteken in en je hoort binnen 24 uur een bod van JG Mobility in Barendrecht. Gratis, vrijblijvend, ook met schade."),
     "inruilen": ("/inruilen", "Auto inruilen in Barendrecht: voorstel in 24 uur | JG Mobility", "Je auto of bus inruilen in Barendrecht? Geef je kenteken door en je krijgt binnen 24 uur een inruilvoorstel van JG Mobility. Gratis en vrijblijvend."),
@@ -38,7 +38,8 @@ PAD = {
     "algemene-voorwaarden": ("/algemene-voorwaarden", "Algemene voorwaarden | JG Mobility", "De voorwaarden van JG Mobility voor koop, inruil, taxatie en consignatie."),
 }
 # Pagina's die alleen live bestaan; Next maakt ze.
-ALLEEN_LIVE = {"bedrijfswagens": "/bedrijfswagens", "personenautos": "/personenautos", "blog": "/blog", **{f"bedrijfswagens-{m}": f"/bedrijfswagens/{m}" for m in ("sprinter", "master", "crafter", "transit", "vito")}}
+ALLEEN_LIVE = {"bedrijfswagens": "/bedrijfswagens", "personenautos": "/personenautos", "blog": "/blog", **{f"bedrijfswagens-{m}": f"/bedrijfswagens/{m}" for m in ("sprinter", "master", "crafter", "transit", "vito")},
+              **{f"auto-inkoop-{s}": f"/auto-inkoop/{s}" for s in ("rotterdam", "ridderkerk", "dordrecht", "spijkenisse", "capelle-aan-den-ijssel", "zwijndrecht", "hendrik-ido-ambacht")}}
 NAV = [("aanbod", "Aanbod"), ("taxatie", "Taxatie"), ("inruilen", "Inruilen"), ("consignatie", "Consignatie"), ("leasen", "Leasen"),
        ("over-ons", "Over ons"), ("contact", "Contact")]
 VOET = [
@@ -293,7 +294,7 @@ BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busduo"><div
 <div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div></div></section>"""
 
 INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload="none" poster="img/hero.jpg" data-hero aria-hidden="true"></video>
-<div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>Jimi regelt het.</span></h1><p>Bedrijfswagens en geselecteerde occasions in Barendrecht, met één vast aanspreekpunt.</p>{link('Bekijk het aanbod', 'aanbod.html', 'knop wit heroknop')}</div>
+<div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>Jimi regelt het.</span></h1><p>Autobedrijf in Barendrecht voor bedrijfswagens en geselecteerde occasions, met één vast aanspreekpunt.</p>{link('Bekijk het aanbod', 'aanbod.html', 'knop wit heroknop')}</div>
 <div class="deuren"><div class="deur koop"><h2>Ik zoek een auto</h2><p>Er staan er nu {AANTAL} klaar, en Jimi zoekt graag mee.</p>{link('Bekijk het aanbod', 'aanbod.html')}</div>
 <div class="deur verkoop"><h2>Ik wil van mijn auto af</h2>{plaat('k-hero', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}<a class="stil" href="consignatie.html">Liever laten verkopen? Zo werkt consignatie</a></div></div></section>
 <section class="wrap blok"><h2>Nu te koop</h2><div class="koop2">{KOOP}</div><a class="stil na" href="aanbod.html">Bekijk het hele aanbod</a></section>
@@ -306,7 +307,7 @@ INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload
 <section class="lease" id="leasen"><div class="wrap"><div><h2>Zakelijk rijden met financial lease</h2><p class="lede">De auto staat vanaf dag één op naam van je onderneming. Wij verzorgen de aanvraag bij In Lease Auto's.</p>{link('Bereken je maandbedrag', 'leasen.html')}</div>
 <ul class="vink"><li>{icon('check')}Meestal binnen 24 uur uitslag</li><li>{icon('check')}Geen jaarcijfers nodig</li><li>{icon('check')}Geen kilometerbeperking</li><li>{icon('check')}Je wordt eigenaar van de auto</li></ul></div></section>"""
 
-AANBOD = f"""<section class="kopblok wrap"><h1>Aanbod</h1><p class="lede">{AANTAL} auto's te koop. Bekijken en proefrijden gaat op afspraak.</p></section>
+AANBOD = f"""<section class="kopblok wrap"><h1>Occasions en bedrijfswagens in Barendrecht</h1><p class="lede">{AANTAL} auto's te koop. Bekijken en proefrijden gaat op afspraak.</p></section>
 <section class="wrap"><div class="koop2">{KOOP_EERST}</div></section>{BUS}
 <section class="blok"><div class="wrap"><h2>Al verkocht</h2></div>{VERKOCHTSTRIP}<div class="wrap"><a class="stil na" href="verkocht.html">Bekijk wat we verkochten</a></div></section>"""
 
@@ -316,7 +317,7 @@ VRAGEN = [
     ("Hoe lang duurt het?", "Dat hangt af van het merk, de vraagprijs en de markt. Wat je auto nu doet, bespreken we bij de taxatie."),
     ("Nemen jullie elke auto aan?", "We beoordelen elke aanmelding en laten binnen 24 uur weten of je auto in ons aanbod past. Zo niet, dan kun je nog steeds een direct bod vragen."),
 ]
-CONSIG = f"""<section class="consig eerst"><div class="wrap kop"><h1>Jij rijdt door. Wij verkopen.</h1><p class="lede">Bij consignatie verkopen wij je auto terwijl jij er gewoon in blijft rijden. Je betaalt pas als hij verkocht is.</p>{link('Meld je auto aan', '#aanmelden')}</div>{BREED}<div class="wrap"><h2>Zo gaat het</h2>{STAPLIJST}</div></section>
+CONSIG = f"""<section class="consig eerst"><div class="wrap kop"><h1>Je auto in consignatie verkopen</h1><p class="lede">Jij rijdt door, wij verkopen. Bij consignatie verkopen wij je auto terwijl jij er gewoon in blijft rijden. Je betaalt pas als hij verkocht is.</p>{link('Meld je auto aan', '#aanmelden')}</div>{BREED}<div class="wrap"><h2>Zo gaat het</h2>{STAPLIJST}</div></section>
 <section class="navy blok"><div class="wrap"><h2>Consignatie of een direct bod?</h2><div class="tegen"><table><thead><tr><td></td><th scope="col">Consignatie</th><th scope="col">Direct bod</th></tr></thead><tbody>
 <tr><th scope="row">Past bij je als</th><td>je er meer uit wilt halen</td><td>je er snel van af wilt</td></tr><tr><th scope="row">Prijs</th><td>samen bepaald</td><td>bod op marktwaarde</td></tr>
 <tr><th scope="row">Je geld</th><td>na verkoop</td><td>direct na overdracht</td></tr><tr><th scope="row">Je auto</th><td>blijft bij jou tot verkoop</td><td>draag je over bij verkoop</td></tr><tr><th scope="row">Kosten</th><td>vergoeding na verkoop</td><td>geen</td></tr></tbody></table></div>
@@ -325,22 +326,40 @@ CONSIG = f"""<section class="consig eerst"><div class="wrap kop"><h1>Jij rijdt d
 <section class="blok"><div class="wrap"><h2>Deze verkochten we eerder</h2></div>{VERKOCHTSTRIP}</section>
 <section class="wrap blok vragen"><h2>Wat mensen vooraf vragen</h2>{vragen(VRAGEN)}</section>"""
 
-TAXATIE = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Wat is je auto waard?</h1><p class="lede">Je kenteken en kilometerstand zijn genoeg. Jimi bekijkt elke auto zelf en laat binnen 24 uur iets horen.</p>
+TAXVRAGEN = [
+    ("Waarom is het bod lager dan de prijzen die ik online zie?", "Online zie je vraagprijzen van auto's die al verkoopklaar zijn. Wij maken de auto nog in orde en nemen de verkoop, de btw en het risico over. Wil je er meer uithalen en heb je geen haast, dan past consignatie beter."),
+    ("Is het bod definitief?", "Het bod is vrijblijvend. Het wordt definitief nadat we de auto hebben gezien. Klopt alles met wat je hebt doorgegeven, dan weet je dus vooraf al waar je aan toe bent."),
+    ("Kan ik mijn auto verkopen zonder APK?", "Ja, dat kan. Geef het erbij aan, want een keuring en eventuele reparaties tellen mee in het bod."),
+    ("Kopen jullie ook auto's met schade?", "Ja, je kunt elke auto aanbieden. Beschrijf de schade en stuur foto's mee, dan is het bod nauwkeuriger. Bij schade kijkt Jimi er eerst zelf naar."),
+    ("Kan ik ook een bestelbus verkopen?", "Ja. Bedrijfswagens zijn onze specialiteit. Geef door of het een btw-bus of een marge-bus is, want dat maakt uit voor de prijs."),
+    ("Wanneer krijg ik mijn geld?", "Direct na de overdracht van de auto."),
+]
+STEDEN = [("rotterdam", "Rotterdam"), ("ridderkerk", "Ridderkerk"), ("dordrecht", "Dordrecht"), ("spijkenisse", "Spijkenisse"), ("capelle-aan-den-ijssel", "Capelle aan den IJssel"), ("zwijndrecht", "Zwijndrecht"), ("hendrik-ido-ambacht", "Hendrik-Ido-Ambacht")]
+OMGEVING = ", ".join(f'<a href="auto-inkoop-{s}.html">{n}</a>' if VOOR_LIVE else n for s, n in STEDEN)
+PRIJSUITLEG = f"""<section class="lease"><div class="wrap enkel"><h2>Zo bepalen we wat je auto waard is</h2><dl class="uitleg">
+<div><dt>Wat er nu te koop staat</dt><dd>We vergelijken je auto met auto's van hetzelfde model die op dit moment worden aangeboden.</dd></div><div><dt>Kilometers en leeftijd</dt><dd>De tellerstand en de datum van eerste toelating wegen zwaar mee. De gegevens halen we uit het register van de RDW.</dd></div>
+<div><dt>Staat en onderhoud</dt><dd>Een compleet onderhoudsboekje helpt. Schade, versleten banden en een APK die bijna afloopt gaan van het bod af.</dd></div><div><dt>Uitvoering</dt><dd>Een automaat, trekhaak of luxere uitvoering kan verschil maken. Vermeld het dus bij je aanvraag.</dd></div></dl></div></section>
+<section class="wrap blok"><h2>Van aanvraag tot vrijwaring</h2>{stappen([("Geef je auto door", "Kenteken, kilometerstand en staat. Met foto's wordt het bod nauwkeuriger."), ("Je krijgt een bod", "Binnen 24 uur, per mail of telefoon. Je beslist zelf of je het aanneemt."), ("We bekijken de auto", "Op afspraak in Barendrecht, of in de buurt bij jou thuis."), ("Papieren en betaling", "Je krijgt een vrijwaringsbewijs. Daarmee bewijs je dat de auto niet meer op jouw naam staat.")])}</section>
+<section class="wrap blok lees"><h2>Wat neem je mee als je je auto verkoopt?</h2><ul><li>De kentekencard en de complete tenaamstellingscode, of het papieren kentekenbewijs.</li><li>Een geldig identiteitsbewijs.</li><li>Alle sleutels, ook de reservesleutel.</li><li>Het onderhoudsboekje en facturen, als je die hebt.</li></ul><p>Ben je de code of de kentekencard kwijt? Vraag eerst een nieuwe aan bij de <a href="https://www.rdw.nl/kopen-of-verkopen/een-voertuig-verkopen" target="_blank" rel="noopener">RDW</a>.</p>
+<h2>Je auto verkopen in de regio</h2><p>Naast Barendrecht kopen we auto's uit de hele omgeving, zoals {OMGEVING}.</p></section>
+<section class="wrap blok vragen"><h2>Vragen over je auto verkopen</h2>{vragen(TAXVRAGEN)}</section>"""
+TAXATIE = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Je auto verkopen in Barendrecht</h1><p class="lede">Benieuwd wat je auto waard is? Geef je kenteken, kilometerstand en de staat door, dan krijg je binnen 24 uur een inkoopbod.</p>
 <ul class="vink"><li>{icon('check')}Gratis en vrijblijvend</li><li>{icon('check')}Alle merken en modellen</li><li>{icon('check')}Ook met schade of veel kilometers</li><li>{icon('check')}Betaling direct na overdracht</li></ul></div>{aanvraag()}</section>
-<section class="navy blok"><div class="wrap"><h2>Nog niet zeker wat je wilt?</h2><p class="lede">Zet de drie manieren naast elkaar.</p>{kiezer()}</div></section>"""
+<section class="navy blok"><div class="wrap"><h2>Nog niet zeker wat je wilt?</h2><p class="lede">Zet de drie manieren naast elkaar.</p>{kiezer()}</div></section>
+{PRIJSUITLEG}"""
 
 OVER = f"""<section class="wrap jimi kopblok"><img src="img/jimi-bmw.webp" alt="Jimi Gaillard naast een zwarte BMW" width="1044" height="1160"><div><h1>Van liefhebber tot liefhebber</h1>
 <p>Zolang ik me kan herinneren, draait bij mij alles om auto's. Als kind stond ik al met mijn neus tegen het raam van showrooms gedrukt. Als tiener ging elke verdiende euro in een potje voor mijn eerste eigen wagen.</p>
 <p>Ik leerde het vak bij verschillende dealers en ontdekte waar mijn hart ligt: mensen eerlijk vooruithelpen. Daarom doe ik het nu anders. Vanuit Barendrecht help ik je bij de aankoop of verkoop van je auto, met alle tijd en aandacht voor jou.</p><p><b>Jimi Gaillard</b>, oprichter en eigenaar</p></div></section>
 {reviewblok()}"""
 
-INRUILEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Ruil je auto in</h1><p class="lede">De waarde van je huidige auto of bus gaat direct van de volgende af. Je hoort binnen 24 uur een voorstel.</p>
+INRUILEN = f"""<section class="wrap tweeluik kopblok"><div class="plak"><h1>Auto inruilen in Barendrecht</h1><p class="lede">De waarde van je huidige auto of bus gaat direct van de volgende af. Je hoort binnen 24 uur een voorstel.</p>
 {vink('Gratis en vrijblijvend', 'Alle merken en modellen', 'Ook met schade of veel kilometers', 'Papieren en kenteken geregeld')}</div>{aanvraag('inruilen')}</section>
 <section class="navy blok"><div class="wrap"><h2>Zo gaat inruilen</h2>{stappen([("Je geeft je auto door", "Kenteken en kilometerstand zijn genoeg. Foto's helpen om de waarde goed in te schatten."), ("Jij krijgt een voorstel", "Jimi bekijkt je auto zelf en laat binnen 24 uur weten wat hij waard is."), ("Je rijdt weg in je volgende", "Akkoord? Dan verrekenen we het bedrag en regelen wij de papieren.")])}</div></section>
 <section class="wrap blok"><h2>Waar je op kunt inruilen</h2><div class="koop2">{KOOP}</div></section>"""
 
 CALC = "https://calculator.inleaseautos.nl/?dealer_id=13504&amp;ref=" + quote(LIVE + "/financial-lease", safe="")
-LEASEN = f"""<section class="wrap kopblok leasekop"><div><h1>Zakelijk leasen</h1><p class="lede">Je betaalt in termijnen en de auto staat vanaf dag één op naam van je onderneming. Met de calculator reken je meteen je maandbedrag uit.</p></div>
+LEASEN = f"""<section class="wrap kopblok leasekop"><div><h1>Financial lease voor je auto of bus</h1><p class="lede">Je betaalt in termijnen en de auto staat vanaf dag één op naam van je onderneming. Met de calculator reken je meteen je maandbedrag uit.</p></div>
 {vink('Meestal binnen 24 uur uitslag', 'Geen jaarcijfers nodig', 'Geen kilometerbeperking', 'Je wordt eigenaar van de auto')}
 <div class="calcvak">{extern("Leasecalculator", CALC, "Leasecalculator van In Lease Auto's", "De calculator is van onze leasepartner In Lease Auto's. Die kan cookies plaatsen.", "Toon de calculator", "calc")}<p class="klein">Berekening van onze leasepartner In Lease Auto's. Aan de uitkomst kun je geen rechten ontlenen.</p></div></section>
 <section class="lease"><div class="wrap enkel"><h2>Wat financial lease is</h2><p class="lede">Een financiering, geen huur. Onderhoud, verzekering en wegenbelasting regel je zelf, dus je kiest ook zelf je garage.</p>
@@ -609,7 +628,7 @@ def live(html, web):
         schil=om(pagina("schil", "", "", "<!--BODY-->")), autoschil=om(pagina(SLUG[24], "", "", "<!--BODY-->")),
         reviews=om(reviewblok()), bus=om(BUS), plaat=om(plaat("k-auto", "Vul je kenteken in, je hoort binnen 24 uur een voorstel.", "Vraag voorstel aan", "inruilen", "<!--ID-->")),
         plaatTaxatie=om(plaat("k-stad", "Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.", "Start taxatie")),
-        vragen=[[re.sub("<[^>]+>", "", t) for t in v] for _, l in FAQ for v in l], consignatieVragen=VRAGEN, apk=APK,
+        vragen=[[re.sub("<[^>]+>", "", t) for t in v] for _, l in FAQ for v in l], consignatieVragen=VRAGEN, taxatieVragen=TAXVRAGEN, apk=APK,
         kaart={a["id"]: {**{k: a[k] for k in ("merk", "naam", "woord", "cqw")}, "beeld": om(f'="img/auto/{a["id"]}.webp"')[2:-1], "los": om(f'="img/auto/{a["id"]}-los.webp"')[2:-1]} for a in DATA["autos"] + KAART_LIVE},
         detail={i: {k: d[k] for k in ("tekst", "opties", "bij", "sprint", "top", "fotos") if k in d} for i, d in {**DETAIL, **DETAIL_LIVE}.items()})
     (web / "lib/site").mkdir(exist_ok=True)
