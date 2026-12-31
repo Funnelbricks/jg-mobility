@@ -28,7 +28,7 @@ PAD = {
     "leasen": ("/financial-lease", "Financial lease bedrijfswagen of occasion | JG Mobility", "Een bedrijfswagen of occasion via financial lease. Meestal binnen 24 uur uitslag, geen jaarcijfers nodig. Bereken je maandbedrag bij JG Mobility in Barendrecht."),
     "zoekopdracht": ("/zoekopdracht", "Auto of bedrijfswagen laten zoeken | JG Mobility", "Staat jouw auto of bestelbus er niet bij? Geef je wensen door en Jimi van JG Mobility zoekt mee in zijn netwerk. Je hoort binnen 24 uur iets."),
     "over-ons": ("/over-ons", "Over Jimi Gaillard, autobedrijf in Barendrecht | JG Mobility", "Maak kennis met Jimi Gaillard, oprichter van JG Mobility in Barendrecht. Persoonlijk advies bij het kopen, inruilen of verkopen van je auto of bus."),
-    "contact": ("/contact", "Contact en afspraak in Barendrecht | JG Mobility", "Plan een bezichtiging, proefrit of taxatie bij JG Mobility, Arnhemseweg 10a in Barendrecht. Bel of app +31 6 21331374, elke dag van 10:00 tot 21:00."),
+    "contact": ("/contact", "Contact en afspraak in Barendrecht | JG Mobility", "Plan een bezichtiging, proefrit of taxatie bij JG Mobility, Arnhemseweg 10a in Barendrecht. Bel of app +31 6 21331374, elke dag van 09:00 tot 21:00."),
     "reviews": ("/reviews", "Reviews en ervaringen | JG Mobility Barendrecht", "Lees wat klanten op Google schrijven over JG Mobility in Barendrecht."),
     "veelgestelde-vragen": ("/faq", "Veelgestelde vragen over kopen en verkopen | JG Mobility", "Antwoorden op vragen over auto kopen, APK, inruilen, consignatie, financial lease en langskomen bij JG Mobility in Barendrecht."),
     "verkocht": ("/recent-verkocht", "Recent verkochte auto's | JG Mobility Barendrecht", "Een greep uit de auto's en bussen die JG Mobility in Barendrecht verkocht. Zoek je iets vergelijkbaars, dan zoekt Jimi met je mee."),
@@ -396,7 +396,7 @@ FAQ = [
     ]),
     ("Langskomen", [
         ("Waar zitten jullie?", "Arnhemseweg 10a, 2994 LA Barendrecht. Op de contactpagina staat de kaart met een routeknop."),
-        ("Wanneer kan ik terecht?", "Een bezoek gaat op afspraak, van maandag tot en met zaterdag. Telefonisch en via WhatsApp zijn we elke dag bereikbaar van 10:00 tot 21:00."),
+        ("Wanneer kan ik terecht?", "Een bezoek gaat op afspraak, van maandag tot en met zaterdag. De laatste afspraak is om 20:00. Telefonisch en via WhatsApp zijn we elke dag bereikbaar van 09:00 tot 21:00."),
         ("Hoe snel krijg ik antwoord?", "Binnen 24 uur. Bellen of appen gaat het snelst."),
     ]),
 ]
@@ -461,7 +461,7 @@ PLANNER = f"""<form class="aanvraag stapsgewijs" data-aanvraag="Hoi Jimi, ik wil
 <fieldset data-bij="bekijken leasen"><legend>Om welke auto gaat het?</legend>{welke()}</fieldset>
 <fieldset data-bij="taxatie" hidden disabled><legend>Welke auto heb je?</legend>{kentekenveld()}</fieldset>''', VERDER)}
 {stap(2, "Wanneer", f'''<div class="dagtijd"><fieldset><legend>Welke dag?</legend><div class="kalender" data-kalender><p>De agenda werkt met JavaScript. Bel of app Jimi om een dag af te spreken.</p></div></fieldset>
-<fieldset class="tijden"><legend>Hoe laat?</legend>{chips("tijd", "Tijd", [f"{u}:00" for u in range(10, 21)], eis=True)}</fieldset></div>''', VERDER + TERUG)}
+<fieldset class="tijden"><legend>Hoe laat?</legend>{chips("tijd", "Tijd", [f"{u:02}:00" for u in range(9, 21)], eis=True)}</fieldset></div>''', VERDER + TERUG)}
 {stap(3, "Gegevens", BEREIK, f'<button class="knop" type="submit">Vraag afspraak aan{icon("arrow-right")}</button>' + TERUG)}
 {melding("")}<p class="klein">Je afspraak staat vast zodra Jimi hem heeft bevestigd.</p></form>{ontvangen("Je afspraak is aangevraagd", "Hij staat vast zodra Jimi hem bevestigt. Dat doet hij binnen 24 uur.")}"""
 VOLG = f"""<aside class="vakjes"><section><h2>JG Mobility</h2><p>KvK: 42042275<br>Btw: NL005450398B70</p></section>
@@ -472,7 +472,7 @@ CONTACT = f"""<section class="kaartkop"><div><h1>Kom langs in Barendrecht</h1><p
 <div class="knoppen"><a class="knop" href="#afspraak">{icon('calendar-check')}Plan je afspraak</a><a class="knop lijn" href="https://www.google.com/maps/dir/?api=1&amp;destination={ADRES}" target="_blank" rel="noopener">{icon('navigation-arrow')}Start route</a></div>
 <p class="routes"><a href="https://waze.com/ul?q={ADRES}&amp;navigate=yes" target="_blank" rel="noopener">Waze</a><a href="https://maps.apple.com/?daddr={ADRES}" target="_blank" rel="noopener">Apple Kaarten</a><button type="button" data-kopieer="Arnhemseweg 10a, 2994 LA Barendrecht">Kopieer adres</button></p></div>
 {extern("Arnhemseweg 10a, Barendrecht", f"https://www.google.com/maps?q={ADRES}&amp;z=15&amp;hl=nl&amp;output=embed", "Google Maps: JG Mobility, Arnhemseweg 10a in Barendrecht", "De kaart komt van Google. Google kan daarbij cookies plaatsen.", "Toon de kaart")}</section>
-<section class="direct" aria-label="Direct contact"><a href="{TEL}">{icon('phone')}<b>{TEL_TXT}</b><span data-status>Elke dag van 10:00 tot 21:00</span></a><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<b>WhatsApp</b><span>Stuur gerust foto's mee</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<b>info@jgmobility.nl</b><span>Antwoord binnen 24 uur</span></a></section>
+<section class="direct" aria-label="Direct contact"><a href="{TEL}">{icon('phone')}<b>{TEL_TXT}</b><span data-status>Elke dag van 09:00 tot 21:00</span></a><a href="{WA}" target="_blank" rel="noopener">{icon('whatsapp-logo')}<b>WhatsApp</b><span>Stuur gerust foto's mee</span></a><a href="mailto:info@jgmobility.nl">{icon('envelope-simple')}<b>info@jgmobility.nl</b><span>Antwoord binnen 24 uur</span></a></section>
 <section class="wrap planner blok" id="afspraak"><h2>Plan je afspraak</h2>{PLANNER}
 {VOLG}</section>
 <section class="lease"><div class="wrap enkel"><h2>Handig om mee te nemen</h2><dl class="uitleg"><div><dt>Voor een proefrit</dt><dd>Je geldige rijbewijs.</dd></div><div><dt>Voor een taxatie of inruil</dt><dd>De auto zelf, het kentekenbewijs, de onderhoudsboekjes en alle sleutels.</dd></div></dl></div></section>
@@ -566,7 +566,7 @@ def pagina(slug, titel, oms, body):
 <main id="inhoud">{body}</main>
 <footer class="voet">{slot}<div class="wrap voet-g"><div class="voet-merk"><img src="img/logo-wit.png" alt="JG Mobility" width="400" height="364" loading="lazy"><p>Bedrijfswagens en geselecteerde occasions. Eén aanspreekpunt, van eerste vraag tot sleutel.</p>{SOCIAAL}</div>
 {"".join(f'<nav aria-labelledby="v-{n}"><h2 id="v-{n}">{kop}</h2>{menu(lijst)}</nav>' for n, (kop, lijst) in enumerate(VOET))}
-<div><h2>Langskomen</h2><p>Arnhemseweg 10a<br>2994 LA Barendrecht</p><p class="open"><span data-status>Bereikbaar van 10:00 tot 21:00</span>Bezoek op afspraak</p><a href="{TEL}">{TEL_TXT}</a><a href="mailto:info@jgmobility.nl">info@jgmobility.nl</a></div></div>
+<div><h2>Langskomen</h2><p>Arnhemseweg 10a<br>2994 LA Barendrecht</p><p class="open"><span data-status>Bereikbaar van 09:00 tot 21:00</span>Bezoek op afspraak, tot 20:00</p><a href="{TEL}">{TEL_TXT}</a><a href="mailto:info@jgmobility.nl">info@jgmobility.nl</a></div></div>
 <div class="contour" data-contour aria-hidden="true">{contour("JG MOBILITY", "")}{contour("JG MOBILITY", "licht")}</div>
 <div class="onder"><div class="wrap"><nav aria-label="Juridisch">{menu(JURIDISCH)}<button type="button" data-open="cookiekeuze">Cookie-instellingen</button></nav><p>© 2026 JG Mobility, KvK 42042275, btw NL005450398B70</p><a class="fb" href="https://funnelbricks.com" target="_blank" rel="noopener">Powered by <img src="img/funnelbricks.svg" alt="" width="18" height="18">Funnelbricks</a></div></div></footer>
 {'' if slug == 'contact' else ZIJ}
