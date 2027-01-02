@@ -294,7 +294,7 @@ BUS = f"""<section class="bus" id="bedrijfsbussen"><div class="navy busduo"><div
 <div class="wrap busonder"><div><h3>Welke bus past bij je werk?</h3><ul class="busrij">{BUSRIJEN}<li><a href="zoekopdracht.html"><b>Iets anders</b><span>Vertel wat erin moet, dan denkt Jimi mee over de maat.</span>{icon("arrow-right")}</a></li></ul></div></div></section>"""
 
 INDEX = f"""<section class="hero"><video autoplay muted loop playsinline preload="none" poster="img/hero.jpg" data-hero aria-hidden="true"></video>
-<div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>Jimi regelt het.</span></h1><p>Autobedrijf in Barendrecht voor bedrijfswagens en geselecteerde occasions, met één vast aanspreekpunt.</p>{link('Bekijk het aanbod', 'aanbod.html', 'knop wit heroknop')}</div>
+<div class="hero-t wrap"><h1>Auto kopen of verkopen? <span>JG Mobility regelt het.</span></h1><p>Autobedrijf in Barendrecht voor bedrijfswagens en geselecteerde occasions, met één vast aanspreekpunt.</p>{link('Bekijk het aanbod', 'aanbod.html', 'knop wit heroknop')}</div>
 <div class="deuren"><div class="deur koop"><h2>Ik zoek een auto</h2><p>Er staan er nu {AANTAL} klaar, en Jimi zoekt graag mee.</p>{link('Bekijk het aanbod', 'aanbod.html')}</div>
 <div class="deur verkoop"><h2>Ik wil van mijn auto af</h2>{plaat('k-hero', 'Vul je kenteken in, je hoort binnen 24 uur wat hij waard is.', 'Start taxatie')}<a class="stil" href="consignatie.html">Liever laten verkopen? Zo werkt consignatie</a></div></div></section>
 <section class="wrap blok"><h2>Nu te koop</h2><div class="koop2">{KOOP}</div><a class="stil na" href="aanbod.html">Bekijk het hele aanbod</a></section>
